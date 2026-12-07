@@ -89,6 +89,7 @@ def facial_detail(name):
     texture*=1-tint[:,:,None];Image.fromarray(texture.astype('uint8')).save(path,quality=93,method=6)
 
 catalog=[]
+joints=[]
 for actor,(hair,clothes,skin,mix) in enumerate([('short02','male_casualsuit01','young',[.64,.34,.02]),('short04','male_casualsuit02','middleage',[.12,.20,.68])]):
     mv=v.copy()
     for prop,target in zip(mix,['caucasian-male-young','african-male-young','caucasian-male-old']):
@@ -162,6 +163,9 @@ for actor,(hair,clothes,skin,mix) in enumerate([('short02','male_casualsuit01','
         neck=rest(J('neck'))[1];h=np.clip((pos[:,1]-neck+.027)/.09,0,1)
         if name in ('eyes','hair','brows'):h[:]=1
         hands=np.array([w[i,keys.index('hand'+k)]+w[i,keys.index('lowerarm'+k)]*.32 for k in ['L','R']]).T
+        if name in ['skin','clothes']:
+            limb=np.column_stack([w[i,keys.index(k+side)] for side in ['L','R'] for k in ['upperarm','lowerarm','hand']])
+            (out/(str(actor)+'-'+name+'-limbs.bin')).write_bytes(np.round(255*limb.clip(0,1)).astype('uint8').tobytes())
         fname=str(actor)+'-'+name+'.bin'; dst=out/fname
         with dst.open('wb') as stream:
             for a in [np.uint16(np.round((pos-low)/span*65535)),np.int8(np.round(normals[i]*127)),np.uint16(np.round(np.clip(uv[t],0,1)*65535)),np.uint8(np.round(255*np.column_stack([h,hands]).clip(0,1))),np.array(tri,np.uint16),np.int8(np.clip(np.round(motion[i]*6000),-127,127))]:stream.write(a.tobytes())
@@ -170,5 +174,7 @@ for actor,(hair,clothes,skin,mix) in enumerate([('short02','male_casualsuit01','
     facial_detail('skin'+str(actor))
     atlas(hair+'_diffuse.png','hair'+str(actor),768,(.78,.72,.67),True)
     atlas(clothes+'_diffuse.png','garment'+str(actor),1024)
+    joints.append(dict(arms=[[rest(J(side+'shoulder')).tolist(),[k*(.22+actor*.015),.594+(k==1 and actor)*.02,.116],wr[i]] for i,(side,k) in enumerate([('l-',1),('r-',-1)])]))
     catalog.append(pack)
+(out/'joints.json').write_text(json.dumps(joints)+'\n')
 (out/'catalog.json').write_text(json.dumps(catalog,indent=1)+'\n')

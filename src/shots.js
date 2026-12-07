@@ -1,6 +1,6 @@
 // Camera coordinates belong only to the tabletop set. Y is up.
 export const shots=[
- {id:'desk',t:0,label:'Behind the curtain',desc:'Two figures cross behind the backlit linen of the imagined workspace.',p:[-3.86,1.33,-1.07],a:[-3.89,.95,1.0],f:52},
+ {id:'desk',t:0,label:'Behind the curtain',desc:'The editor types while the reviewer lifts a sheet behind the linen.',p:[-3.86,1.33,-1.07],a:[-3.89,.95,1.0],f:52},
  {id:'binding',t:5,label:'The report',desc:'Pull back to the binding. The room stands on a printed spread.',p:[2.4,9,15.9],a:[0,.3,0],f:38},
  {id:'orchard',t:11,label:'Through the orchard',desc:'Pomegranate branches, layered sandstone and earthen towers.',p:[-1.79,1.47,1.32],a:[2.57,1.48,-2.57],f:48},
  {id:'programs',t:17,label:'Three programs',desc:'Three paper sculptures unfold from the report.',p:[2.96,1.99,6.39],a:[2.93,1.01,1.08],f:36},

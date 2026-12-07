@@ -1,8 +1,9 @@
+import {workstation} from './workstation.js';
 import {rearCurtain} from './shadow-curtain.js';
 import {regional} from './regional.js';
 import {programPlates} from './popup.js';
 import * as T from '../vendor/three.module.min.js';
-import {curtain,sitter,escarpment,material,atmosphere,foliage} from './workshop.js';
+import {curtain,escarpment,material,atmosphere,foliage} from './workshop.js';
 import {actionAt} from './shots.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z), PI=Math.PI;
 export function makeSet(scene){
@@ -79,24 +80,10 @@ export function makeSet(scene){
  
  const walkBehind=rearCurtain(scene,ax,az-1.02);
  const moveCloth=curtain(scene,ax,az-.51);
- box('#9e734d',ax,.63,az+.03,2.36,.085,.71);
- for(let i of [-1,1])for(let j of [-1,1])box('#73573f',ax+i*1.01,.35,az+.03+j*.25,.085,.54,.085)
- // A shared keyboard sits under the lead performer's fingertips in every camera.
- box('#443e35',ax-.39,.681,az+.19,.414,.013,.153,0,.10,0);
- for(let row=0;row<4;row++)for(let col=0;col<12;col++){
-   const u=(col-5.5)*.031,v=(row-1.5)*.031;
-   box('#6b6253',ax-.39+u+.1*v,.692,az+.19+v-.1*u,.026,.009,.023,0,.10,0)
- }
- const performers=[sitter(scene,ax-.52,az-.20,1),sitter(scene,ax+.65,az-.19,-1)];
- scene.userData.hookPerformers=performers.map(p=>p.rig);
- // A used notebook, graphite pencil, ceramic cup, and floor runner give the desk a human scale.
- for(let j=0;j<4;j++)box(j%2?ivory:'#af936b',ax-.88,.684+j*.009,az+.03,.29,.008,.23,0,.12,0);
- beam('#8f5b35',V(ax-.99,.72,az+.14),V(ax-.70,.72,az+.23),.013);
- part(gStick,'#72806c',ax+.96,.746,az+.14,.052,.13,.052);part(gStick,'#4a4134',ax+.96,.814,az+.14,.04,.004,.04);
- box('#9c5f49',ax,.139,az+.22,2.44,.011,1.16);
- for(let j=0;j<31;j++)box(j%3?'#673f34':'#c4a572',ax,.147,az-.29+j*.033,2.39,.006,.008);
- box(dark,ax+.19,.91,az-.07,.54,.39,.05);box('#dfd5a1',ax+.19,.91,az-.031,.46,.30,.018);for(let i=0;i<4;i++)box(green,ax+.16,.992-i*.052,az-.014,.22+(i%2)*.09,.014,.013)
- let loose=flat('Handoff sheet',ivory,ax,.687,az+.18,.43,.012,.28,scene);loose.rotation.y=-.16;
+ const desk=workstation(scene,ax,az);
+ scene.userData.hookPerformers=desk.performers.map(p=>p.rig);
+ box('#9c5f49',ax,.139,az+.05,2.96,.011,1.14);
+ for(let j=0;j<31;j++)box(j%3?'#673f34':'#c4a572',ax,.147,az-.48+j*.033,2.94,.006,.008);
  const exhibits=programPlates({group,surface,sheet,flat,paper,line});
  let folder=group('Offline folder',3.0,.035,3.15);
  const ft=surface(768,448,(p,w,h)=>{paper(p,w,h,'#cda76e');line(p,'04    /    FIELD ARCHIVE',35,67,24,red);line(p,'Offline toolkit',32,179,78,dark,true);for(let [i,t] of ['MODEL FLIGHTS','TEST SOFTWARE','COMPARE RESULTS'].entries()){p.fillStyle='#e1c69b';p.fillRect(33,217+i*65,699,55);line(p,t,46,254+i*65,27)}});
@@ -107,9 +94,8 @@ export function makeSet(scene){
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
  let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
- return function update(t,performerTime=t,curtainTime=performerTime,loopCurtain=false){let s=actionAt(t);
- loose.position.x=ax-.39+.84*s.page;loose.position.z=az+.19-.09*Math.sin(s.page*PI);loose.rotation.y=-.16+s.page*.34;
- walkBehind(curtainTime,loopCurtain);moveCloth(t);performers.forEach(f=>f(performerTime,s));
+ return function update(t,performerTime=t){let s=actionAt(t);
+ desk.tick(performerTime);walkBehind(performerTime);moveCloth(t);
  exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }

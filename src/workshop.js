@@ -40,6 +40,8 @@ export function sitter(parent,x,z,dir){
  ell(root,wood,0,.316,-.037,.226,.025,.181);
  for(let side of [-1,1])for(let k of [-1,1])
    pipe(root,wood,V(.148*side,.021,k*.13-.033),V(.14*side,.31,k*.116-.033),.016,.021);
+ for(const side of [-1,1])pipe(root,wood,V(side*.15,.305,-.17),V(side*.15,.71,-.193),.014,.018);
+ let back=mesh(root,new T.BoxGeometry(.33,.115,.035),wood,0,.66,-.19);back.rotation.x=-.08;
  return tick
 }
 export function escarpment(scene,x,z,w,h,d,i){
