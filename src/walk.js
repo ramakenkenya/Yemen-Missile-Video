@@ -1,3 +1,4 @@
+import {windListen} from './wind-listen.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeSet} from './set.js';
 import {stops,advance} from './walk-motion.js';
@@ -6,6 +7,7 @@ try{
 const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
 const sc=new T.Scene();sc.fog=new T.FogExp2('#a09a86',.018);const tick=makeSet(sc),cam=new T.PerspectiveCamera(52,1,.035,120);
 let exhibitTime=17,state={...stops[0]},keys=new Set(),touchKeys=new Map(),look=null,last=performance.now(),t=0,dirty=true,lastAnim=-1;
+const syncWind=windListen($('#wind'),()=>t);
 stops.forEach((s,i)=>$('#stops').add(new Option(s.name,i)));
 function reset(){exhibitTime=17;state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear();
  $('#credit').textContent=state.note||'NORTHERN YEMEN  /  ILLUSTRATED SET';
@@ -23,9 +25,10 @@ canvas.onpointermove=e=>{if(look?.id!==e.pointerId)return;state.yaw-=(e.clientX-
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(look?.id===e.pointerId)look=null};
 function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();dirty=true}new ResizeObserver(resize).observe(stage);resize();
 $('#still').onclick=()=>{r.render(sc,cam);canvas.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Yemen-set-frame.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};
-function frame(now){let dt=Math.min((now-last)/1000,.08);last=now;if(!document.hidden){let active=new Set([...keys,...touchKeys.values()]),v=(...ks)=>+ks.some(k=>active.has(k));if(active.size){state=advance(state,{forward:v('w','arrowup')-v('s','arrowdown'),right:v('d')-v('a'),lift:v('e')-v('q'),turn:v('arrowleft')-v('arrowright')},dt);dirty=true}
- t+=dt;if(t-lastAnim>1/24){tick(stops[+$('#stops').value].name==='Program exhibits'?(exhibitTime=Math.min(21.7,exhibitTime+(t-lastAnim))):2.2+.6*Math.sin(t*.72),t);lastAnim=t;dirty=true}
+function frame(now){let seconds=(now-last)/1000,dt=Math.min(seconds,.08);last=now;if(!document.hidden){let active=new Set([...keys,...touchKeys.values()]),v=(...ks)=>+ks.some(k=>active.has(k));if(active.size){state=advance(state,{forward:v('w','arrowup')-v('s','arrowdown'),right:v('d')-v('a'),lift:v('e')-v('q'),turn:v('arrowleft')-v('arrowright')},dt);dirty=true}
+ t+=Math.max(0,seconds);if(t-lastAnim>1/24){tick(stops[+$('#stops').value].name==='Program exhibits'?(exhibitTime=Math.min(21.7,exhibitTime+(t-lastAnim))):2.2+.6*Math.sin(t*.72),t);lastAnim=t;syncWind();dirty=true}
  if(dirty){cam.position.set(state.x,state.h,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,state.yaw,0,'YXZ');r.render(sc,cam);dirty=false;canvas.dataset.pose=[state.x,state.h,state.z,state.yaw,state.pitch].map(v=>v.toFixed(3)).join(',')}} requestAnimationFrame(frame)}
+document.addEventListener('visibilitychange',()=>last=performance.now());
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#status').hidden=false;$('#status').textContent='Graphics interrupted. Reload to re-enter the set.'});
 $('#status').hidden=true;document.documentElement.dataset.ready='true';requestAnimationFrame(frame)
 }catch(e){console.error(e);$('#status').textContent='This walk needs WebGL 2. Enable hardware acceleration and reload.'}

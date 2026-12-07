@@ -1,3 +1,4 @@
+import {desertWind,gust} from './desert-wind.js';
 import {workstation} from './workstation.js';
 import {rearCurtain} from './shadow-curtain.js';
 import {regional} from './regional.js';
@@ -36,7 +37,7 @@ export function makeSet(scene){
  // A low grapevine follows the left page edge, with dark fruit under folded leaves.
  for(let k=0;k<22;k++){let a=-6.99+k*.065,b=.53+.23*Math.sin(k*.31),z=2.4+.1*Math.sin(k*.53);beam('#756342',V(a,b,z),V(a+.115,.53+.23*Math.sin((k+1)*.31),2.4+.1*Math.sin((k+1)*.53)),.029);for(let j=0;j<3;j++){let rot=k*.78+j*1.47;part(gLeaf,['#7c8850','#879452','#6d7948'][j],a+.07*Math.cos(rot),b+.07,z+.095*Math.sin(rot),.079,.019,.11,.35,rot,.24)}if(k===4||k===11||k===17)for(let j=0;j<13;j++){let rr=(1-j/16)*.057;orb('#4a3f43',a+rr*Math.cos(j*2.4),b-.035-j*.013,z+rr*Math.sin(j*2.4),.032,.039,.032)}}
  for(let x of [-6.99,-6.36,-5.66])beam('#736044',V(x,.015,2.4),V(x,.54,2.4),.034);
- atmosphere(scene);
+ atmosphere(scene);const sand=desertWind(scene);
  let land=material('#c5b390','earth');
  // Orchard floor dissolves into the unprinted part of the page at its fringe.
  let floor=new T.PlaneGeometry(13.88,4.5,98,46);floor.rotateX(-PI/2);
@@ -94,8 +95,8 @@ export function makeSet(scene){
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
  let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
- return function update(t,performerTime=t){let s=actionAt(t);
- desk.tick(performerTime);walkBehind(performerTime);moveCloth(t);
+ return function update(t,performerTime=t,weatherTime=performerTime){let s=actionAt(t);
+ desk.tick(performerTime);walkBehind(weatherTime);sand(weatherTime);moveCloth(weatherTime,gust(weatherTime));
  exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }

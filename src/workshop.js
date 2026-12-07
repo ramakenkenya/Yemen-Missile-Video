@@ -32,7 +32,7 @@ export function curtain(scene,x,z){
  for(let j=0;j<7;j++){let ring=mesh(scene,new T.TorusGeometry(.041,.009,8,16),brass,x+side*(1.65-.86*j/6),1.81,z);ring.rotation.y=PI/2}
  let yy=1.79-1.49*.53;curve(scene,border,[V(x+side*1.69,yy+.02,z+.09),V(x+side*1.46,yy-.035,z+.20),V(x+side*1.28,yy,z+.15)],.018);
  curve(scene,border,[V(x+side*1.32,yy,z+.15),V(x+side*1.30,yy-.11,z+.20),V(x+side*1.33,yy-.19,z+.19)],.011);ell(scene,border,x+side*1.33,yy-.215,z+.19,.026,.052,.026)}
- return t=>{for(let {g,rest} of panels){let p=g.attributes.position;for(let i=0;i<p.count;i++){let v=1-Math.floor(i/55)/32;p.setZ(i,rest[i]+.012*sin(t*.85+i%55*.04+v*4)*(1-v)**2)}p.needsUpdate=true}}
+ return (t,gust)=>{for(let {g,rest} of panels){let p=g.attributes.position;for(let i=0;i<p.count;i++){let v=1-Math.floor(i/55)/32;p.setZ(i,rest[i]+(.009+.038*gust)*sin(t*1.15+i%55*.04+v*4)*(1-v)**2)}p.needsUpdate=true}}
 }
 // Chairs are set dressing. The performers use fitted, skinned anatomical meshes.
 export function sitter(parent,x,z,dir){

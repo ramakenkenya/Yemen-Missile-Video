@@ -36,7 +36,7 @@ export async function makeIntro(canvas,{extend}={}){
  let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;let [a,b]=keys.slice(i,i+2),k=ramp(t,a[0],b[0]);return [V(a[1]).lerp(V(b[1]),k),V(a[2]).lerp(V(b[2]),k),mix(a[3],b[3],k)]}
  function desk(t){
  // See only the shared desk performance through the linen. Rise above the set for the report reveal.
- const q=Math.max(0,t-2.12);update(Math.max(0,q*.86-.48),q);
+ const q=Math.max(0,t-2.12);update(Math.max(0,q*.86-.48),q,t);
  let [p,a,f]=direction(t);cam.position.copy(p);cam.lookAt(a);cam.fov=f;cam.updateProjectionMatrix();r.render(set,cam);c.drawImage(rc,0,0,ww,hh)
  }
  function atlas(t){

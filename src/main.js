@@ -1,3 +1,4 @@
+import {windListen} from './wind-listen.js';
 import * as T from '../vendor/three.module.min.js';
 import {OrbitControls} from '../vendor/OrbitControls.js';
 import {makeSet} from './set.js';
@@ -13,9 +14,10 @@ function start(){
  const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=false;orbit.minDistance=.32;orbit.maxDistance=33;orbit.maxPolarAngle=Math.PI/2-.015;
  const update=makeSet(scene);
  let t=0,playing=false,free=false,clean=false,last=performance.now(),dirty=true,idx=-1;
+ let exploreTime=0;const syncWind=windListen($('#wind'),()=>free?exploreTime:t,()=>free||playing);
  const buttons=shots.map((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+s.label;b.addEventListener('click',()=>{seek(s.t+(s.id==='archive'?2:0));if(s.id==='programs')play()});$('#shots').append(b);return b});
  const clock=x=>new Date(Math.floor(x)*1000).toISOString().slice(14,19);
- function ui(){let i=at(t);if(idx!==i){let s=shots[i];$('#title').textContent=s.label;$('#desc').textContent=s.desc;$('#folio').textContent='FIELD STUDY   /   '+String(i+1).padStart(2,'0')+' OF 07';buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));idx=i}
+ function ui(){syncWind();let i=at(t);if(idx!==i){let s=shots[i];$('#title').textContent=s.label;$('#desc').textContent=s.desc;$('#folio').textContent='FIELD STUDY   /   '+String(i+1).padStart(2,'0')+' OF 07';buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));idx=i}
  $('#clock').value=clock(t)+' / '+clock(duration);$('#time').value=t;$('#play').textContent=playing?'Ⅱ Pause':t>=duration?'↻ Replay':'▶ Play sequence';$('#explore').setAttribute('aria-pressed',String(free));}
  function pose(){let v=viewAt(t),target=new T.Vector3(...v.a),pos=new T.Vector3(...v.p);
  // Preserve selected subjects and page edges when filming a narrow frame.
@@ -23,7 +25,7 @@ function start(){
  camera.position.copy(target).add(pos.sub(target).multiplyScalar(factor));camera.fov=v.f;camera.updateProjectionMatrix();orbit.target.copy(target);orbit.update()}
  function draw(){renderer.render(scene,camera);dirty=false}
  function seek(v){playing=false;free=false;t=clamp(v,0,duration);update(t);pose();ui();dirty=true}
- function explore(){playing=false;free=true;ui();dirty=true}
+ function explore(){if(!free)exploreTime=t;playing=false;free=true;ui();dirty=true}
  function play(){if(playing){playing=false;ui();return}
  if(t>=duration)t=0;free=false;playing=true;last=performance.now();update(t);pose();ui();dirty=true}
  $('#play').onclick=play;$('#explore').onclick=explore;orbit.addEventListener('start',explore);orbit.addEventListener('change',()=>dirty=true);
@@ -38,5 +40,5 @@ function start(){
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;fail(new Error('WebGL context lost'))});canvas.addEventListener('webglcontextrestored',()=>location.reload());
  status.hidden=true;draw();document.documentElement.dataset.ready='true';if(params.get('play')==='1')play();
  document.addEventListener('visibilitychange',()=>last=performance.now());
- function frame(now){if(playing&&!document.hidden){t=Math.min(duration,t+(now-last)/1000);update(t);pose();if(t>=duration)playing=false;ui();dirty=true}last=now;if(dirty)draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)
+ function frame(now){if(playing&&!document.hidden){t=Math.min(duration,t+(now-last)/1000);update(t);pose();if(t>=duration)playing=false;ui();dirty=true}if(free&&!document.hidden){exploreTime+=(now-last)/1000;update(t,exploreTime,exploreTime);dirty=true}syncWind();last=now;if(dirty)draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }

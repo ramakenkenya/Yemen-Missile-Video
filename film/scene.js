@@ -12,7 +12,7 @@ export async function makeFilm(canvas){
  const exhibits=buildExhibits(set),credit=set.children.find(o=>o.material?.map?.image?.width===1280&&o.geometry?.type==='PlaneGeometry');reset=()=>{exhibits('',0,0);let light=set.children.find(x=>x.isDirectionalLight);if(light)light.intensity=2.45;if(credit)credit.visible=true};
  const shade=c.createLinearGradient(0,515,0,720);shade.addColorStop(0,'rgba(21,26,20,0)');shade.addColorStop(.65,'rgba(21,26,20,.66)');shade.addColorStop(1,'rgba(18,23,17,.92)');
  return function render(t){const {s,i,q,caption}=frameAt(t),k=ease(q/(s.end-s.start)),id=s.id;
- if(credit)credit.visible=false;exhibits(id,q,t);update(id==='programs'?17+(q<3.9?Math.min(1.11,q*.81):q<8.2?1.11+Math.min(1.05,(q-3.9)*.78):2.16+Math.min(2.25,(q-8.2)*.85)):2.1+.45*Math.sin(t*.74),id==='return'?Math.max(0,q-4.55):q);
+ if(credit)credit.visible=false;exhibits(id,q,t);update(id==='programs'?17+(q<3.9?Math.min(1.11,q*.81):q<8.2?1.11+Math.min(1.05,(q-3.9)*.78):2.16+Math.min(2.25,(q-8.2)*.85)):2.1+.45*Math.sin(t*.74),id==='return'?Math.max(0,q-4.55):q,t);
  let p,a,f=35;if(id==='programs'){let j=ease(q/2.05);p=[mix(1.05,2.86,j)+k*.18,mix(8.78,1.99,j),mix(13.28,6.39,j)];a=[mix(.1,2.93,j),mix(.30,1.01,j),mix(.18,1.08,j)];f=mix(38,36,j)}
  else{let [x,y,z,b,h,d]=studio[id];p=[2.7+mix(x,b,k),mix(y,h,k),2.75+mix(z,d,k)];a=[2.7+(id==='safety'?-.04:0),.82,2.83];if(id==='end'){a[1]=.92;f=34}}
  // Match-cut on the watch to the same desk we saw in the opening.

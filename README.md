@@ -92,3 +92,9 @@ The storyboard supplies the regional art direction. Additional checks include [t
 [Inspect the two seated performers](./walk.html?detail=workspace) · [See the close-up frames](./docs/desk-performers.jpg) · [Cast sources and build notes](./docs/actors.md).
 
 [Watch the revised opening](./intro/) or [walk to the closed curtain](./walk.html?detail=curtain). The camera sees one seated figure type and the other raise a sheet in backlight, then rises to show the investigation report.
+
+### Desert wind
+
+[Walk into the wadi](./walk.html?detail=wadi) and select **Wind sound off** to switch it on. A crosswind carries short veils and saltating grains along the ground. Each gust also lifts the loose edge of the gathered curtain. The two seated figures and the laptop stay sheltered. Sound is optional in the walk, camera study and full film. The opening MP4 includes the wind under the temporary narration.
+
+The stereo wind is an original synthesized ambience with a 24-second cycle. Run `python tools/build-wind.py` to recreate the loop and both mixes from the original guide and foley. The ground effect uses a seeded distribution, two draw calls and time-based motion so scrubbing selects the same gust.

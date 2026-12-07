@@ -24,11 +24,8 @@ function rule(c,y,col='#9b8666'){c.fillStyle=col;c.fillRect(.045,y,.91,.005)}
 function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
 function path(c,pts,col,w=.008,fill=false){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));if(fill){c.closePath();c.fillStyle=col;c.fill()}else{c.lineWidth=w;c.strokeStyle=col;c.stroke()}}
 function panel(p,m,x,y,z,w,h,d=.04){return box(p,m,x,y,z,w,h,d)}
-function lightDust(p){let g=new T.BufferGeometry(),a=new Float32Array(110*3),base=[];
- for(let i=0;i<a.length/3;i++)base.push([rand()*12-6,rand()*3.2+.1,rand()*5,rand()*tau]);
- g.setAttribute('position',new T.BufferAttribute(a,3));let m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{px:{value:1.4}},vertexShader:'uniform float px;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(px*4.0/-mv.z,1.15,3.5);}',fragmentShader:'void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.87,.62,.42*(1.-smoothstep(.18,1.,d)));}'});let pts=new T.Points(g,m);pts.frustumCulled=false;p.add(pts);return t=>{base.forEach(([x,y,z,k],i)=>{a[i*3]=x+.18*Math.sin(.38*t+k);a[i*3+1]=y+.16*Math.sin(.49*t+k);a[i*3+2]=z+.12*Math.cos(.32*t+k)});g.attributes.position.needsUpdate=true}}
 export function buildExhibits(scene){
- seed=61593;const dust=lightDust(scene),pieces=new Map(),anchor=[2.7,.08,2.75];
+ seed=61593;const pieces=new Map(),anchor=[2.7,.08,2.75];
  function stage(id,fn){let p=group(scene,...anchor);p.name='Film exhibit / '+id;p.visible=false;
  const tick=fn(p)||(()=>{});pieces.set(id,{p,tick});}
  // Claude Code. A bookbinder's interpretation of a laptop, down to raised keycaps.
@@ -109,5 +106,5 @@ export function buildExhibits(scene){
  stage('end',p=>{let folio=group(p,0,.08,0);for(let i=0;i<5;i++)panel(folio,i===0?cloth:pages,.012*i,.85,.008*i,3.25,1.62);
  print(folio,3.18,1.55,c=>{txt(c,'ANTHROPIC     /     SEPTEMBER 2026',.065,.16,.056,'#854a35');rule(c,.23);txt(c,'No evidence of',.06,.48,.17,'#344438',true);txt(c,'operational deployment.',.06,.69,.15,'#344438',true);rule(c,.79);txt(c,'END OF CASE NOTE      •      GTG-87001',.065,.92,.049)},.046,.85,.065);
  return q=>{folio.rotation.x=-.16+.13*slide(q,0,2.1)}});
- return (id,q,t)=>{dust(t);pieces.forEach(({p,tick},k)=>{p.visible=k===id;if(p.visible)tick(q)})}
+ return (id,q,t)=>{pieces.forEach(({p,tick},k)=>{p.visible=k===id;if(p.visible)tick(q)})}
 }
