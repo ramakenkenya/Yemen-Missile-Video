@@ -1,6 +1,6 @@
 // Camera coordinates belong only to the tabletop set. Y is up.
 export const shots=[
- {id:'desk',t:0,label:'At the desk',desc:'Two anonymous figures pass a page. Imagined workspace.',p:[-4.15,1.43,5.05],a:[-3.9,.96,2.13],f:39},
+ {id:'desk',t:0,label:'Behind the curtain',desc:'Two figures cross behind the backlit linen of the imagined workspace.',p:[-3.86,1.33,-1.07],a:[-3.89,.95,1.0],f:52},
  {id:'binding',t:5,label:'The report',desc:'Pull back to the binding. The room stands on a printed spread.',p:[2.4,9,15.9],a:[0,.3,0],f:38},
  {id:'orchard',t:11,label:'Through the orchard',desc:'Pomegranate branches, layered sandstone and earthen towers.',p:[-1.79,1.47,1.32],a:[2.57,1.48,-2.57],f:48},
  {id:'programs',t:17,label:'Three programs',desc:'Three paper sculptures unfold from the report.',p:[2.96,1.99,6.39],a:[2.93,1.01,1.08],f:36},
@@ -17,12 +17,12 @@ export function viewAt(t){
  const i=at(t),s=shots[i],next=shots[i+1],elapsed=t-s.t;
  const S={p:s.p,a:s.a,f:s.f};
  // Enter the workspace on a dolly before the book reveal.
- if(i===0&&elapsed<1.65){let k=ease(elapsed/1.65);return {p:vec([-4.95,2.15,6.95],s.p,k),a:vec([-3.78,1.02,2.0],s.a,k),f:mix(43,s.f,k)}}
+ if(i===0&&elapsed<1.65){let k=ease(elapsed/1.65);return {p:vec([-3.70,1.43,-1.44],s.p,k),a:vec([-3.85,.99,1.0],s.a,k),f:mix(48,s.f,k)}}
  if(!next)return S;
  const travel=[2.4,5.2,3.8,1.85,3.4,3.8][i],k=ease((t-next.t+travel)/travel);
  let p=vec(s.p,next.p,k),a=vec(s.a,next.a,k),f=mix(s.f,next.f,k);
  // A gentle crane arc keeps the lens above props on the longer traverses.
- p[1]+=[.34,.85,.55,.73,.59,.40][i]*Math.sin(k*Math.PI);
+ p[1]+=[1.64,.85,.55,.73,.59,.40][i]*Math.sin(k*Math.PI);
  return {p,a,f}
 }
 export function actionAt(t){

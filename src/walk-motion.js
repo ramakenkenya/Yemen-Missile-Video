@@ -5,9 +5,9 @@ export const stops=[
  {name:'Courtyard',x:2.68,z:-.12,h:.90,yaw:-.27,pitch:.21},
  {name:'Program exhibits',x:2.92,z:4.12,h:1.17,yaw:0,pitch:-.035},
  {id:'workspace',name:'The workspace',note:'Desk study · two fictional performers in an illustrated reconstruction.',x:-3.87,z:3.55,h:1.31,yaw:0,pitch:-.105}
-].concat(details.map(stopFor));
+].concat(details.map(stopFor),[{id:'curtain',name:'Behind the curtain',note:'Rear of the workspace · two walking forms in backlit linen.',x:-3.85,z:-1.08,h:1.34,yaw:Math.PI,pitch:-.18}]);
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
-const solids=[[-5.6,-2.18,1.17,2.92],[1.38,6.65,-3.97,-1.38],[-6.75,-4.32,-2.55,-.28]];
+const solids=[[-5.6,-2.18,.90,2.92],[1.38,6.65,-3.97,-1.38],[-6.75,-4.32,-2.55,-.28]];
 export function advance(s,{forward=0,right=0,lift=0,turn=0},dt){
  dt=limit(dt,0,.08);const yaw=s.yaw+turn*dt*1.55,n=Math.max(1,Math.hypot(forward,right)),d=dt*1.35/n;
  const dx=(right*Math.cos(yaw)-forward*Math.sin(yaw))*d,dz=(-forward*Math.cos(yaw)-right*Math.sin(yaw))*d;

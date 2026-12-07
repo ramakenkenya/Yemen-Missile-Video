@@ -15,3 +15,11 @@ To regenerate, place the following originals in one working directory. The filen
 - From the standard assets, use the OBJ and MHClO files for short02, short04, eyebrow008, male_casualsuit01, male_casualsuit02 and shoes01. Include their diffuse PNGs, the eyebrow PNG and the young and middle-aged male skin diffuse PNGs named in the script.
 
 Run `python tools/build-cast.py INPUT_DIRECTORY assets/cast` with NumPy, SciPy and Pillow available. Normal site use requires no Python, model account or third-party asset requests. The packing step removes covered body faces, transfers garment weights, preserves smooth normals at UV seams and compresses the images to WebP. Facial stubble, iris catchlights and a plain olive jersey are local adaptations.
+
+## The curtain crossing
+
+The rear of the miniature has a closed linen drop. The front remains accessible for the later desk shot. The camera films the opening from outside the rear wall. Two independently timed walk cycles cross its surface, followed by the pullback to the report.
+
+The material combines two diffuse shadow masks with warm transmitted light, woven threads, folds, seams and a darker hem. It does not sample the room's colour buffer. This keeps facial features, clothing and monitor content hidden. The darker, sharper silhouette reads as closer to the fabric. The cycles are projected animation, so a reverse angle shows the separate desk set.
+
+The masks are profiles of the clothed MakeHuman cast retargeted to MakeHuman's bundled [walk1.bvh](https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/animations/walks/walk1.bvh). Place that file alongside the cast inputs and run `python tools/build-shadow-walk.py INPUT_DIRECTORY assets/curtain`. The browser interpolates the projected poses using the film clock. [Inspect the reverse camera](../walk.html?detail=curtain).

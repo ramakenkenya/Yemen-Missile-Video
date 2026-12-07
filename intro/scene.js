@@ -31,21 +31,17 @@ export async function makeIntro(canvas,{extend}={}){
  const shadows=c.createLinearGradient(0,490,0,720);shadows.addColorStop(0,'rgba(18,25,22,0)');shadows.addColorStop(1,'rgba(18,25,22,.85)');
  function direction(t){
  const keys=[
- [2.10,[-3.23,3.48,4.6],[-3.82,.82,2.04],42],
- [3.40,[-4.32,1.40,4.70],[-3.86,.97,2.01],37],
- [4.60,[-4.40,1.34,4.47],[-3.83,.90,2.01],35],
- [5.92,[-4.03,1.13,3.65],[-3.8,.88,2.01],41],
- [6.38,[-4.00,1.16,3.71],[-3.85,.89,2.02],41],
+ [2.10,[-3.63,2.60,-2.28],[-3.85,.99,1.0],42],
+ [3.08,[-3.78,1.34,-1.08],[-3.90,.94,1.0],53],
+ [5.85,[-3.91,1.31,-1.05],[-3.88,.94,1.0],52],
+ [6.46,[-3.92,1.34,-1.07],[-3.88,.96,1.0],52],
+ [7.63,[-2.66,5.45,.24],[-3.30,.74,1.10],45],
  [9.08,[1.00,8.68,13.1],[.06,.30,.20],38],
  [10.50,[1.05,8.78,13.28],[.1,.30,.18],38]];
  let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;let [a,b]=keys.slice(i,i+2),k=ramp(t,a[0],b[0]);return [V(a[1]).lerp(V(b[1]),k),V(a[2]).lerp(V(b[2]),k),mix(a[3],b[3],k)]}
  function desk(t){
- // The first operator types and a second checks a page, then reaches for the handoff.
- const q=Math.max(0,t-2.42);update(Math.max(0,q*.86-.48));
- if(t<6.6){let f=1-ramp(t,6.14,6.6),figures=set.userData.hookPerformers??[];for(let i=0;i<figures.length;i++){
- let rig=figures[i];rig.head.rotation.x+=f*(i===0?.15+.022*Math.sin(q*11):.24*(1-ramp(q,1.6,2.6)));rig.head.rotation.y+=f*(i===0?-.23:.29);
- for(let arm of rig.arms){let tap=i===0?Math.sin(q*13+arm.side*1.8)*.016:Math.sin(q*2)*.004;arm.palm.position.y+=tap*f;arm.palm.rotation.x=tap*2*f}
- }}
+ // See only the projected forms during the crossing. Rise above the set for the report reveal.
+ const q=Math.max(0,t-2.12);update(Math.max(0,q*.86-.48),q,q);
  let [p,a,f]=direction(t);cam.position.copy(p);cam.lookAt(a);cam.fov=f;cam.updateProjectionMatrix();r.render(set,cam);c.drawImage(rc,0,0,ww,hh)
  }
  function atlas(t){
@@ -61,7 +57,7 @@ export async function makeIntro(canvas,{extend}={}){
  c.fillStyle='#f9ebca';c.font='bold 15px sans-serif';c.fillText('RAMA KEN    /    FIELD EDITION',42,47);
  c.fillStyle='#a85d40';c.fillRect(42,60,65,3);
  let caption=['A weapons team in Yemen','made Claude their software engineer,','according to an investigation by Anthropic.'][t<2.62?0:t<6.05?1:2];
- c.font='bold 15px sans-serif';c.fillStyle='#f1c897';c.fillText(['01    /    ARABIAN PENINSULA','02    /    ILLUSTRATED WORKSPACE','03    /    SOURCE DOCUMENT'][phase],44,616);
+ c.font='bold 15px sans-serif';c.fillStyle='#f1c897';c.fillText(['01    /    ARABIAN PENINSULA','02    /    BEHIND THE CURTAIN','03    /    SOURCE DOCUMENT'][phase],44,616);
  c.fillStyle='#fff5dc';c.font='44px Georgia,serif';c.fillText(caption,42,674);
  if(phase===2){c.save();c.globalAlpha=ramp(t,7.48,8.68);c.textAlign='right';c.font='bold 15px sans-serif';c.fillText('ANTHROPIC    /    SEPTEMBER 2026',1236,47);c.restore()}
  c.restore()}

@@ -90,3 +90,5 @@ The storyboard supplies the regional art direction. Additional checks include [t
 ### Desk performers
 
 [Inspect the two seated performers](./walk.html?detail=workspace) · [See the close-up frames](./docs/desk-performers.jpg) · [Cast sources and build notes](./docs/actors.md).
+
+[Watch the revised opening](./intro/) or [walk to the closed curtain](./walk.html?detail=curtain). The camera sees two silhouettes cross in backlight, then rises to show the investigation report.

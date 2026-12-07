@@ -1,3 +1,4 @@
+import {rearCurtain} from './shadow-curtain.js';
 import {regional} from './regional.js';
 import {programPlates} from './popup.js';
 import * as T from '../vendor/three.module.min.js';
@@ -76,6 +77,7 @@ export function makeSet(scene){
  for(let k of [-1,1]){box('#be916e',ax+k*1.36,1.05,az-.72,.55,1.12,.14);box('#7b573b',ax+k*1.09,1.06,az-.70,.065,1.04,.16)}
  box('#775339',ax,.60,az-.70,2.31,.073,.19);box('#775339',ax,1.48,az-.70,2.31,.06,.16);for(let i of [-1,1])box('#926b49',ax+i*.39,1.04,az-.728,.03,.90,.053);
  
+ const walkBehind=rearCurtain(scene,ax,az-1.02);
  const moveCloth=curtain(scene,ax,az-.51);
  box('#9e734d',ax,.63,az+.03,2.36,.085,.71);
  for(let i of [-1,1])for(let j of [-1,1])box('#73573f',ax+i*1.01,.35,az+.03+j*.25,.085,.54,.085)
@@ -105,9 +107,9 @@ export function makeSet(scene){
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
  let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
- return function update(t,performerTime=t){let s=actionAt(t);
+ return function update(t,performerTime=t,curtainTime=performerTime,loopCurtain=false){let s=actionAt(t);
  loose.position.x=ax-.39+.84*s.page;loose.position.z=az+.19-.09*Math.sin(s.page*PI);loose.rotation.y=-.16+s.page*.34;
- moveCloth(t);performers.forEach(f=>f(performerTime,s));
+ walkBehind(curtainTime,loopCurtain);moveCloth(t);performers.forEach(f=>f(performerTime,s));
  exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }
