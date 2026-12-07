@@ -1,3 +1,4 @@
+import {programPlates} from './popup.js';
 import * as T from '../vendor/three.module.min.js';
 import {curtain,sitter,escarpment,material,atmosphere,foliage} from './workshop.js';
 import {actionAt} from './shots.js';
@@ -87,10 +88,7 @@ export function makeSet(scene){
  for(let j=0;j<31;j++)box(j%3?'#673f34':'#c4a572',ax,.147,az-.29+j*.033,2.39,.006,.008);
  box(dark,ax+.19,.91,az-.07,.54,.39,.05);box('#dfd5a1',ax+.19,.91,az-.031,.46,.30,.018);for(let i=0;i<4;i++)box(green,ax+.16,.992-i*.052,az-.014,.22+(i%2)*.09,.014,.013)
  let loose=flat('Handoff sheet',ivory,ax,.687,az+.18,.43,.012,.28,scene);loose.rotation.y=-.16;
- // Printed editorial cards, with titles kept as selectable HTML in the camera caption too.
- let cardTitles=[['01','GUIDED','ROCKET','Reported program'],['02','BALLISTIC','MISSILE','Range goal above 2,000 km'],['03','ADVANCED','VARIANTS','Proposed glide vehicle']];
- let cards=[];
- for(let i=0;i<3;i++){let root=group('Fold-out '+(i+1),1.05+i*1.88,.05,1.08);let tex=surface(512,496,(p,w,h)=>{paper(p,w,h,['#e2cd9f','#ead9b7','#d7c29e'][i]);p.fillStyle='#954b35';p.fillRect(0,0,w,15);line(p,cardTitles[i][0],30,106,73,red,true);line(p,'PROGRAM  /  REGISTER',31,150,21);p.fillStyle='#ba9c70';p.fillRect(30,175,w-60,2);line(p,cardTitles[i][1],26,261,62);line(p,cardTitles[i][2],26,331,62);line(p,cardTitles[i][3],30,415,25);});sheet(tex,1.77,1.71,root,0,.855,.012);flat('Card stock',ivory,0,.855,0,1.77,1.71,.018,root);cards.push(root)}
+ const exhibits=programPlates({group,surface,sheet,flat,paper,line});
  let folder=group('Offline folder',3.0,.035,3.15);
  const ft=surface(768,448,(p,w,h)=>{paper(p,w,h,'#cda76e');line(p,'04    /    FIELD ARCHIVE',35,67,24,red);line(p,'Offline toolkit',32,179,78,dark,true);for(let [i,t] of ['MODEL FLIGHTS','TEST SOFTWARE','COMPARE RESULTS'].entries()){p.fillStyle='#e1c69b';p.fillRect(33,217+i*65,699,55);line(p,t,46,254+i*65,27)}});
  sheet(ft,2.37,1.36,folder,0,.015,0,true);
@@ -102,7 +100,7 @@ export function makeSet(scene){
  return function update(t){let s=actionAt(t);
  loose.position.x=ax-.39+.84*s.page;loose.position.z=az+.19-.09*Math.sin(s.page*PI);loose.rotation.y=-.16+s.page*.34;
  moveCloth(t);performers.forEach(f=>f(t,s));
- cards.forEach((c,i)=>{c.rotation.x=-PI/2+s.cards[i]*PI*.49;c.visible=t>=16.8&&t<29.7});
+ exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }
 }

@@ -5,9 +5,9 @@ const $=s=>document.querySelector(s),stage=$('#stage'),canvas=$('#world');
 try{
 const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
 const sc=new T.Scene();sc.fog=new T.FogExp2('#a09a86',.018);const tick=makeSet(sc),cam=new T.PerspectiveCamera(52,1,.035,120);
-let state={...stops[0]},keys=new Set(),touchKeys=new Map(),look=null,last=performance.now(),t=0,dirty=true,lastAnim=-1;
+let exhibitTime=17,state={...stops[0]},keys=new Set(),touchKeys=new Map(),look=null,last=performance.now(),t=0,dirty=true,lastAnim=-1;
 stops.forEach((s,i)=>$('#stops').add(new Option(s.name,i)));
-function reset(){state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear()}
+function reset(){exhibitTime=17;state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear()}
 $('#reset').onclick=reset;$('#stops').onchange=reset;
 const lens=$('#lens');function zoom(){cam.fov=+lens.value;cam.updateProjectionMatrix();dirty=true}lens.oninput=zoom;
 canvas.onwheel=e=>{e.preventDefault();lens.value=+lens.value+Math.sign(e.deltaY)*2;zoom()};
@@ -21,7 +21,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(loo
 function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();dirty=true}new ResizeObserver(resize).observe(stage);resize();
 $('#still').onclick=()=>{r.render(sc,cam);canvas.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Yemen-set-frame.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};
 function frame(now){let dt=Math.min((now-last)/1000,.08);last=now;if(!document.hidden){let active=new Set([...keys,...touchKeys.values()]),v=(...ks)=>+ks.some(k=>active.has(k));if(active.size){state=advance(state,{forward:v('w','arrowup')-v('s','arrowdown'),right:v('d')-v('a'),lift:v('e')-v('q'),turn:v('arrowleft')-v('arrowright')},dt);dirty=true}
- t+=dt;if(t-lastAnim>.095){tick(2.2+.6*Math.sin(t*.72));lastAnim=t;dirty=true}
+ t+=dt;if(t-lastAnim>.095){tick(stops[+$('#stops').value].name==='Program exhibits'?(exhibitTime=Math.min(21.7,exhibitTime+(t-lastAnim))):2.2+.6*Math.sin(t*.72));lastAnim=t;dirty=true}
  if(dirty){cam.position.set(state.x,state.h,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,state.yaw,0,'YXZ');r.render(sc,cam);dirty=false;canvas.dataset.pose=[state.x,state.h,state.z,state.yaw,state.pitch].map(v=>v.toFixed(3)).join(',')}} requestAnimationFrame(frame)}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#status').hidden=false;$('#status').textContent='Graphics interrupted. Reload to re-enter the set.'});
 $('#status').hidden=true;document.documentElement.dataset.ready='true';requestAnimationFrame(frame)

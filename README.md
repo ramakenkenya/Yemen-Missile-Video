@@ -17,7 +17,7 @@ Open http://localhost:8000. For future GitHub Pages hosting, the static entry is
 | --- | --- |
 | Play sequence / Pause | Run the directed pass or pause on a frame. |
 | Timeline | Scrub the cameras, performers and paper props together. |
-| Numbered bookmark or keys 1–7 | Jump to a composed shot. The program and archive bookmarks show the open props. |
+| Numbered bookmark or keys 1–7 | Jump to a composed shot. The program bookmark replays three paper sculptures in sequence. The archive bookmark shows the open folder. |
 | Drag, right-drag, scroll | Orbit, pan and dolly. On touch screens, drag with one finger or pinch with two. |
 | Explore | Stop the timeline and keep the current camera. Dragging the canvas also enters this mode. |
 | Clean frame or H | Hide the interface for filming. Escape, H or double-tapping/double-clicking the canvas restores it where supported. A Show controls button remains available. |
@@ -26,7 +26,7 @@ Use `?t=20.8&clean` for a repeatable clean frame or `?shot=orchard` for a camera
 
 ## Walk the set
 
-Open [the first-person camera](./walk.html). Use WASD or the on-screen arrows to move, drag to look, and use Q/E or the height buttons to adjust eye level. The lens slider zooms. Four starting positions take you to the orchard, sandstone, courtyard or workspace. The walk uses the same geometry as the film.
+Open [the first-person camera](./walk.html). Use WASD or the on-screen arrows to move, drag to look, and use Q/E or the height buttons to adjust eye level. The lens slider zooms. Five starting positions take you to the orchard, sandstone, courtyard, program exhibits or workspace. The walk uses the same geometry as the film.
 
 Procedural woven cloth, weathered earth, timber, cross-bedded rock, irregular relief geometry and articulated seated figures are in **src/workshop.js**. The camera route and prop timings can be edited independently.
 
@@ -45,6 +45,12 @@ The interior and village are designed miniatures. Saʿdah is a regional visual r
 The build contains no narration, sound mix, map fly-in or finished film export. The original 4K footage and storyboard are visual references and are not redistributed here.
 
 **Save frame** in the walk view downloads the current camera image without interface controls. The set remains an editorial miniature, with procedural assets and anonymous characters. The camera, lighting and materials can be revised without replacing the storyboard or the original reference cut.
+
+## Three program exhibits
+
+[Play the fold-out sequence](./?shot=programs&play=1) or [inspect the open spread](./?t=21.15).
+
+![Three sculpted paper exhibits on the open spread](./docs/program-exhibits.jpg)
 
 ## Opening film
 

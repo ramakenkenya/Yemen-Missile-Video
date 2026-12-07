@@ -7,3 +7,14 @@ test('Build shared Three.js scene and drive its geometry forward and backward',(
 import {advance,stops} from '../src/walk-motion.js';
 test('Camera moves continuously across every bookmark',()=>{for(let s of shots.slice(1)){let a=viewAt(s.t-.001),b=viewAt(s.t+.001);assert.ok(Math.hypot(...a.p.map((x,i)=>x-b.p[i]))<.006)}});
 test('Walk moves relative to heading, stops at bounds and slides beside the desk',()=>{let p={...stops[0],yaw:0};let n=advance(p,{forward:1},.08);assert.ok(n.z<p.z);assert.equal(n.x,p.x);let blocked=advance({...p,x:-4,z:2.93},{forward:1},.08);assert.equal(blocked.z,2.93);for(let i=0;i<300;i++)p=advance(p,{right:1,lift:1},.08);assert.equal(p.x,7.07);assert.equal(p.h,2.55)});
+test('Each program has a distinct sculpted reveal and rewinds with the timeline',()=>{
+ const noop=()=>{};const ctx=new Proxy({},{get:()=>noop,set:()=>true});
+ globalThis.document={createElement:()=>({getContext:()=>ctx})};
+ const set=new T.Scene(),update=makeSet(set),[a,b,c]=['01','02','03'].map(id=>set.getObjectByName('Exhibit '+id));
+ const rocket=a.children[0],missile=b.children[0],wing=c.getObjectByName('Folded paper wing');
+ update(17.8);assert.ok(a.visible);assert.equal(b.visible,false);const y=rocket.position.y;
+ update(18.74);const yaw=missile.rotation.y;assert.ok(rocket.position.y>y);
+ update(19.75);assert.ok(missile.rotation.y>yaw);const fold=wing.rotation.y;
+ update(21);assert.ok(Math.abs(wing.rotation.y)<Math.abs(fold));assert.ok([a,b,c].every(o=>o.visible));
+ update(17.8);assert.equal(rocket.position.y,y);assert.equal(c.visible,false);
+});

@@ -13,7 +13,7 @@ function start(){
  const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=false;orbit.minDistance=.32;orbit.maxDistance=33;orbit.maxPolarAngle=Math.PI/2-.015;
  const update=makeSet(scene);
  let t=0,playing=false,free=false,clean=false,last=performance.now(),dirty=true,idx=-1;
- const buttons=shots.map((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+s.label;b.addEventListener('click',()=>seek(s.t+(s.id==='programs'?4:s.id==='archive'?2:0)));$('#shots').append(b);return b});
+ const buttons=shots.map((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+s.label;b.addEventListener('click',()=>{seek(s.t+(s.id==='archive'?2:0));if(s.id==='programs')play()});$('#shots').append(b);return b});
  const clock=x=>new Date(Math.floor(x)*1000).toISOString().slice(14,19);
  function ui(){let i=at(t);if(idx!==i){let s=shots[i];$('#title').textContent=s.label;$('#desc').textContent=s.desc;$('#folio').textContent='FIELD STUDY   /   '+String(i+1).padStart(2,'0')+' OF 07';buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));idx=i}
  $('#clock').value=clock(t)+' / '+clock(duration);$('#time').value=t;$('#play').textContent=playing?'Ⅱ Pause':t>=duration?'↻ Replay':'▶ Play sequence';$('#explore').setAttribute('aria-pressed',String(free));}
@@ -36,7 +36,7 @@ function start(){
  const params=new URLSearchParams(location.search);let s=shots.find(s=>s.id===params.get('shot'));let raw=params.get('t');if(s)t=s.t;if(raw!==null&&Number.isFinite(Number(raw)))t=clamp(+raw,0,duration);
  new ResizeObserver(resize).observe(stage);resize();seek(t);if(params.has('clean'))chrome(true);
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;fail(new Error('WebGL context lost'))});canvas.addEventListener('webglcontextrestored',()=>location.reload());
- status.hidden=true;draw();document.documentElement.dataset.ready='true';
+ status.hidden=true;draw();document.documentElement.dataset.ready='true';if(params.get('play')==='1')play();
  document.addEventListener('visibilitychange',()=>last=performance.now());
  function frame(now){if(playing&&!document.hidden){t=Math.min(duration,t+(now-last)/1000);update(t);pose();if(t>=duration)playing=false;ui();dirty=true}last=now;if(dirty)draw();requestAnimationFrame(frame)}requestAnimationFrame(frame)
 }

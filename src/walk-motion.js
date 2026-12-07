@@ -2,6 +2,7 @@ export const stops=[
  {name:'Orchard lane',x:.52,z:1.32,h:1.04,yaw:-.29,pitch:.055},
  {name:'Sandstone',x:-3.27,z:1.24,h:.73,yaw:.92,pitch:.10},
  {name:'Courtyard',x:2.68,z:-.12,h:.90,yaw:-.27,pitch:.21},
+ {name:'Program exhibits',x:2.92,z:4.12,h:1.17,yaw:0,pitch:-.035},
  {name:'The workspace',x:-4.06,z:3.85,h:1.05,yaw:-.14,pitch:-.03}
 ];
 const limit=(v,a,b)=>Math.max(a,Math.min(b,v));
