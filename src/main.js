@@ -12,7 +12,7 @@ function start(){
  const camera=new T.PerspectiveCamera(40,1,.045,120);
  const orbit=new OrbitControls(camera,canvas);orbit.enableDamping=false;orbit.minDistance=.32;orbit.maxDistance=33;orbit.maxPolarAngle=Math.PI/2-.015;
  const update=makeSet(scene);
- let t=5,playing=false,free=false,clean=false,last=performance.now(),dirty=true,idx=-1;
+ let t=0,playing=false,free=false,clean=false,last=performance.now(),dirty=true,idx=-1;
  const buttons=shots.map((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+'  '+s.label;b.addEventListener('click',()=>seek(s.t+(s.id==='programs'?4:s.id==='archive'?2:0)));$('#shots').append(b);return b});
  const clock=x=>new Date(Math.floor(x)*1000).toISOString().slice(14,19);
  function ui(){let i=at(t);if(idx!==i){let s=shots[i];$('#title').textContent=s.label;$('#desc').textContent=s.desc;$('#folio').textContent='FIELD STUDY   /   '+String(i+1).padStart(2,'0')+' OF 07';buttons.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));idx=i}
@@ -25,8 +25,8 @@ function start(){
  function seek(v){playing=false;free=false;t=clamp(v,0,duration);update(t);pose();ui();dirty=true}
  function explore(){playing=false;free=true;ui();dirty=true}
  function play(){if(playing){playing=false;ui();return}
- if(t>=duration||(!playedOnce&&t===5))t=0;playedOnce=true;free=false;playing=true;last=performance.now();update(t);pose();ui();dirty=true}
- let playedOnce=false;$('#play').onclick=play;$('#explore').onclick=explore;orbit.addEventListener('start',explore);orbit.addEventListener('change',()=>dirty=true);
+ if(t>=duration)t=0;free=false;playing=true;last=performance.now();update(t);pose();ui();dirty=true}
+ $('#play').onclick=play;$('#explore').onclick=explore;orbit.addEventListener('start',explore);orbit.addEventListener('change',()=>dirty=true);
  $('#time').max=duration;$('#time').oninput=e=>seek(+e.target.value);
  function chrome(v){clean=v;document.body.classList.toggle('clean',v);$('#restore').hidden=!v;if(v)canvas.focus();else $('#clean').focus();resize()}
  $('#clean').onclick=()=>chrome(true);$('#restore').onclick=()=>chrome(false);

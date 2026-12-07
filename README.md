@@ -9,7 +9,7 @@ Serve this directory over HTTP and open the local URL. No install, build, API ke
 
     python3 -m http.server 8000
 
-Open http://localhost:8000. For future GitHub Pages hosting, the static entry is the root index.html. Pages has not been configured by this project.
+Open http://localhost:8000. For future GitHub Pages hosting, the static entry is the root index.html.
 
 ## Film and explore
 
@@ -22,7 +22,13 @@ Open http://localhost:8000. For future GitHub Pages hosting, the static entry is
 | Explore | Stop the timeline and keep the current camera. Dragging the canvas also enters this mode. |
 | Clean frame or H | Hide the interface for filming. Escape, H or double-tapping/double-clicking the canvas restores it where supported. A Show controls button remains available. |
 
-Use `?t=20.8&clean` for a repeatable clean frame or `?shot=orchard` for a camera entry. The default view opens on the whole spread; Play starts the first sequence at the desk.
+Use `?t=20.8&clean` for a repeatable clean frame or `?shot=orchard` for a camera entry. The default camera opens on the workspace approach. Play dollies in, reveals the book and carries the lens between the seven stations.
+
+## Walk the set
+
+Open [the first-person camera](./walk.html). Use WASD or the on-screen arrows to move, drag to look, and use Q/E or the height buttons to adjust eye level. The lens slider zooms. Four starting positions take you to the orchard, sandstone, courtyard or workspace. The walk uses the same geometry as the film.
+
+Procedural woven cloth, weathered earth, timber, cross-bedded rock, irregular relief geometry and articulated seated figures are in **src/workshop.js**. The camera route and prop timings can be edited independently.
 
 ## Direct the next shot
 
@@ -37,3 +43,5 @@ Use `?t=20.8&clean` for a repeatable clean frame or `?shot=orchard` for a camera
 The interior and village are designed miniatures. Saʿdah is a regional visual reference. There is no identified facility or geolocated field-test site. The program cards name the reported categories. The range is a stated goal, and the glide vehicle is a proposal. The book includes an independently typeset source credit for [Anthropic’s September 2026 report](https://www.anthropic.com/threat-intelligence-report-september-2026).
 
 The build contains no narration, sound mix, map fly-in or finished film export. The original 4K footage and storyboard are visual references and are not redistributed here.
+
+**Save frame** in the walk view downloads the current camera image without interface controls. The set remains an editorial miniature, with procedural assets and anonymous characters. The camera, lighting and materials can be revised without replacing the storyboard or the original reference cut.
