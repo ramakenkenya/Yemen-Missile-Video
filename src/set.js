@@ -79,6 +79,12 @@ export function makeSet(scene){
  const moveCloth=curtain(scene,ax,az-.51);
  box('#9e734d',ax,.63,az+.03,2.36,.085,.71);
  for(let i of [-1,1])for(let j of [-1,1])box('#73573f',ax+i*1.01,.35,az+.03+j*.25,.085,.54,.085)
+ // A shared keyboard sits under the lead performer's fingertips in every camera.
+ box('#443e35',ax-.39,.681,az+.19,.414,.013,.153,0,.10,0);
+ for(let row=0;row<4;row++)for(let col=0;col<12;col++){
+   const u=(col-5.5)*.031,v=(row-1.5)*.031;
+   box('#6b6253',ax-.39+u+.1*v,.692,az+.19+v-.1*u,.026,.009,.023,0,.10,0)
+ }
  const performers=[sitter(scene,ax-.52,az-.20,1),sitter(scene,ax+.65,az-.19,-1)];
  scene.userData.hookPerformers=performers.map(p=>p.rig);
  // A used notebook, graphite pencil, ceramic cup, and floor runner give the desk a human scale.
@@ -99,9 +105,9 @@ export function makeSet(scene){
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
  let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
- return function update(t){let s=actionAt(t);
+ return function update(t,performerTime=t){let s=actionAt(t);
  loose.position.x=ax-.39+.84*s.page;loose.position.z=az+.19-.09*Math.sin(s.page*PI);loose.rotation.y=-.16+s.page*.34;
- moveCloth(t);performers.forEach(f=>f(t,s));
+ moveCloth(t);performers.forEach(f=>f(performerTime,s));
  exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }

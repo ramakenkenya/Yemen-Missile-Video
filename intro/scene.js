@@ -26,7 +26,6 @@ export async function makeIntro(canvas,{extend}={}){
  // A typeset display, a keyboard and two sheets are stage props; no recovered UI or code.
  const screen=placard(640,408,p=>{p.fillStyle='#293e36';p.fillRect(0,0,640,408);p.fillStyle='#e8d9b7';p.font='bold 63px Georgia';p.fillText('Claude',37,99);p.fillStyle='#93a78f';p.fillRect(36,127,565,3);p.font='27px monospace';p.fillText('Session notes',38,187);[353,480,274].forEach((w,i)=>p.fillRect(39,240+i*42,w,8))});
  rect(screen,.449,.292,-3.69,.908,2.025,0);
- let keyMat=new T.MeshStandardMaterial({color:'#455047'}),keyGeo=new T.BoxGeometry(.019,.009,.016);const keys=new T.InstancedMesh(keyGeo,keyMat,36);let mt=new T.Matrix4();for(let i=0;i<36;i++){mt.makeTranslation(-4.41+(i%12)*.028,.681,2.155+Math.floor(i/12)*.028);keys.setMatrixAt(i,mt)}set.add(keys);
  const sheetMat=placard(420,290,p=>{p.fillStyle='#e9dcbb';p.fillRect(0,0,420,290);p.fillStyle='#735846';p.fillRect(18,22,60,10);p.fillStyle='#99917c';for(let i=0;i<6;i++)p.fillRect(18,62+i*28,170+((i*53)%145),4)});
  const page=set.getObjectByName('Handoff sheet');let note=new T.Mesh(new T.PlaneGeometry(.99,.99),sheetMat);note.rotation.x=-Math.PI/2;page.add(note);note.position.y=.54;
  const shadows=c.createLinearGradient(0,490,0,720);shadows.addColorStop(0,'rgba(18,25,22,0)');shadows.addColorStop(1,'rgba(18,25,22,.85)');

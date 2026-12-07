@@ -86,3 +86,7 @@ The timeline is in `intro/scene.js`. The globe texture uses Natural Earth countr
 The basin contains inclined Wajid-style beds, a gravel wadi, a thorn tree, an orchard, a vine and a banded earth courtyard. The Huth–Al-Harf road specimen is on its own base. A second base shows contour terraces and a magnified botanical specimen. A third shows the Ket Fah juniper study. These are regional illustrations; exact habitat, individual plant identity, historic vegetation survival and vine support are not claimed for an undisclosed test site.
 
 The storyboard supplies the regional art direction. Additional checks include [the botanical revision, treatments 9 and 17a](https://doi.org/10.3897/phytokeys.268.168267), [photographic thorn-tree morphology](https://treesa.org/acacia-gerrardii-vachellia-gerrardii/) and [Yemen's UNESCO tentative-list submission](https://whc.unesco.org/en/tentativelists/6871/). The paper's Razih/Marran locality passage identifies V. melhanense. The model of V. yemense therefore carries a broader Yemen highland label.
+
+### Desk performers
+
+[Inspect the two seated performers](./walk.html?detail=workspace) · [See the close-up frames](./docs/desk-performers.jpg) · [Cast sources and build notes](./docs/actors.md).

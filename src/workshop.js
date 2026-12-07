@@ -1,3 +1,4 @@
+import {seatedActor} from './actors.js';
 // Handmade materials and scale-model props for both cameras.
 import * as T from '../vendor/three.module.min.js';
 const {sin,cos,PI}=Math, V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -33,37 +34,13 @@ export function curtain(scene,x,z){
  curve(scene,border,[V(x+side*1.32,yy,z+.15),V(x+side*1.30,yy-.11,z+.20),V(x+side*1.33,yy-.19,z+.19)],.011);ell(scene,border,x+side*1.33,yy-.215,z+.19,.026,.052,.026)}
  return t=>{for(let {g,rest} of panels){let p=g.attributes.position;for(let i=0;i<p.count;i++){let v=1-Math.floor(i/55)/32;p.setZ(i,rest[i]+.012*sin(t*.85+i%55*.04+v*4)*(1-v)**2)}p.needsUpdate=true}}
 }
-// Sculpted seated miniatures. Local +Z is forward. The upper arm and forearm track
-// a wrist target around a bent elbow, keeping segment lengths constant.
+// Chairs are set dressing. The performers use fitted, skinned anatomical meshes.
 export function sitter(parent,x,z,dir){
- const root=new T.Group();parent.add(root);root.position.set(x,.125,z);root.rotation.y=dir*.78;
- const skin=material(dir>0?'#af7f61':'#966e53','earth',{bumpScale:.004}),hair=material('#3c3630','cloth'),shirt=material(dir>0?'#6a796e':'#a19880','cloth'),pants=material('#515650','cloth'),wood=material('#926c49','wood');
- const head=new T.Group();root.add(head);head.position.set(0,1.045,0);
- function profile(p,m,rings,sz){let g=new T.LatheGeometry(rings.map(([h,r])=>new T.Vector2(r,h)),40);let o=mesh(p,g,m);o.scale.z=sz;return o}
- for(let side of [-1,1]){curve(root,shirt,[V(side*.054,.91,.03),V(side*.11,.855,.09),V(side*.058,.818,.13)],.013)}
- profile(root,shirt,[[.37,.13],[.40,.17],[.51,.175],[.67,.16],[.77,.183],[.834,.218],[.865,.203],[.895,.143],[.92,.067]],.70);
- ell(root,skin,0,.94,.012,.067,.102,.061);
- profile(head,skin,[[-.112,.027],[-.098,.067],[-.067,.086],[-.017,.107],[.036,.111],[.092,.103],[.137,.079],[.158,.022]],.96);
- ell(head,hair,0,.098,-.008,.109,.079,.102);ell(head,hair,0,.027,-.07,.091,.096,.04);
- ell(head,skin,0,.008,.099,.022,.045,.034);ell(head,skin,0,-.012,.118,.025,.017,.020);
- for(let side of [-1,1]){ell(head,skin,side*.106,.003,-.002,.019,.036,.023);ell(head,hair,side*.043,.04,.088,.029,.006,.006);ell(head,hair,side*.043,.023,.094,.012,.005,.005)}
- let lips=material('#946c58','earth',{bumpScale:.001});ell(head,lips,0,-.057,.087,.03,.006,.008);
- if(dir>0)ell(head,hair,0,-.090,.043,.061,.025,.043);
- for(let side of [-1,1])ell(head,hair,side*.097,.06,-.018,.013,.048,.041);
- 
- for(let side of [-1,1]){
- let hip=V(side*.105,.41,-.032),knee=V(side*.14,.37,.243),ankle=V(side*.15,.07,.24);pipe(root,pants,hip,knee,.09,.078);ell(root,pants,knee.x,knee.y,knee.z,.077,.082,.078);pipe(root,pants,knee,ankle,.075,.048);ell(root,hair,ankle.x,.048,.295,.058,.044,.109)}
- ell(root,wood,0,.355,-.022,.228,.034,.19);for(let side of [-1,1])for(let a of [-1,1])pipe(root,wood,V(.145*side,.012,.13*a-.02),V(.135*side,.34,.12*a-.02),.018,.023);
- let arms=[];for(let side of [-1,1]){
- let A=V(side*.18,.815,.012);let make=(r1,r2,m)=>mesh(root,new T.CylinderGeometry(r2,r1,1,16),m);
- let upper=make(.071,.058,shirt),lower=make(.057,.039,shirt),joint=ell(root,shirt,0,0,0,.059,.062,.06);
- const palm=new T.Group();root.add(palm);ell(palm,skin,0,0,0,.047,.025,.066);for(let n=0;n<4;n++){ell(palm,skin,(n-1.5)*.018,-.005,.059,.009,.012,.034-n*.003)}ell(palm,skin,-side*.042,.002,.032,.017,.017,.037);
- arms.push({side,A,upper,lower,joint,palm})}
- function fit(o,a,b){let d=b.clone().sub(a);o.position.copy(a).lerp(b,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(axis,d.normalize())}
- const animate=(t,s)=>{head.rotation.y=.13*dir+.12*sin(t*.72+dir);head.rotation.x=.13+.12*sin(t*.58+dir);head.rotation.z=dir*.035;
- for(let {A,side,upper,lower,joint,palm} of arms){let active=side===dir,wave=sin(s.hand*PI),w=V(side*(active?.12:.16),.585+(active?.024*wave:.008*sin(t*2)),(active?.34+.093*wave:.26));
- let n=w.clone().sub(A),distance=n.length();n.normalize();let bend=V(side*.68,-1,-.32);bend.addScaledVector(n,-bend.dot(n)).normalize();let l=.247,l2=.246,q=(l*l-l2*l2+distance*distance)/(2*distance),e=A.clone().addScaledVector(n,q).addScaledVector(bend,Math.sqrt(Math.max(0,l*l-q*q)));fit(upper,A,e);fit(lower,e,w);joint.position.copy(e);palm.position.copy(w);palm.rotation.y=side*.13}}
- animate.rig={head,arms};return animate;
+ const {root,tick}=seatedActor(parent,x,z,dir),wood=material('#835f42','wood');
+ ell(root,wood,0,.316,-.037,.226,.025,.181);
+ for(let side of [-1,1])for(let k of [-1,1])
+   pipe(root,wood,V(.148*side,.021,k*.13-.033),V(.14*side,.31,k*.116-.033),.016,.021);
+ return tick
 }
 export function escarpment(scene,x,z,w,h,d,i){
  const seg=78,levels=43,v=[],uv=[],indices=[],c=[];
