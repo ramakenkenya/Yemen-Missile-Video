@@ -1,3 +1,4 @@
+import {dressCrew} from './wardrobe.js';
 import {deskBeat} from './desk-action.js';
 // Both film cameras and the walk renderer use this cast. All assets are local.
 import * as T from '../vendor/three.module.min.js';
@@ -24,12 +25,19 @@ function geometry(s,b,limbs){
  entries.sort((a,b)=>b[1]-a[1]);let keep=entries.slice(0,4),total=keep.reduce((v,a)=>v+a[1],0);
  keep.forEach(([id,w],j)=>{bi[4*i+j]=id;bw[4*i+j]=w/(total||1)})}
 
- let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(normal,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('skinIndex',new T.BufferAttribute(bi,4));g.setAttribute('skinWeight',new T.BufferAttribute(bw,4));g.setIndex(new T.BufferAttribute(idx,1));if(s.name==='skin'){g.morphTargetsRelative=true;g.morphAttributes.position=[0,1,2].map(k=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[3*i+1]=motion[3*i+k]/6000;if(k===0)a[3*i+2]=Math.abs(a[3*i+1])*.23}return new T.BufferAttribute(a,3)})}
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('normal',new T.BufferAttribute(normal,3,true));g.setAttribute('uv',new T.BufferAttribute(uv,2,true));g.setAttribute('skinIndex',new T.BufferAttribute(bi,4));g.setAttribute('skinWeight',new T.BufferAttribute(bw,4));// The new continuous robe covers the old trouser panels and the lower shins.
+ // Trim those concealed faces so two fabrics cannot flicker through each other.
+ let visible=idx;if(s.name==='clothes'||s.name==='skin'){
+  const cut=s.name==='skin'?.43:.497,tri=[];for(let k=0;k<idx.length;k+=3){
+   if(Math.max(...[idx[k],idx[k+1],idx[k+2]].map(i=>pos[3*i+1]))>=cut)tri.push(idx[k],idx[k+1],idx[k+2]);
+  }visible=new Uint16Array(tri)
+ }
+ g.setIndex(new T.BufferAttribute(visible,1));if(s.name==='skin'){g.morphTargetsRelative=true;g.morphAttributes.position=[0,1,2].map(k=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[3*i+1]=motion[3*i+k]/6000;if(k===0)a[3*i+2]=Math.abs(a[3*i+1])*.23}return new T.BufferAttribute(a,3)})}
  g.computeBoundingSphere();return g
 }
 const joints=JSON.parse(new TextDecoder().decode(await bytes('joints.json')));
 const models=await Promise.all(catalog.map(async s=>({...s,parts:await Promise.all(s.parts.map(async p=>{
- const [data,map,limbs]=await Promise.all([bytes(p.file),texture(p.map),['skin','clothes'].includes(p.name)?bytes(p.file.replace('.bin','-limbs.bin')).then(b=>new Uint8Array(b)):null]);const cards=p.name==='hair'||p.name==='brows';
+ const [data,map,limbs]=await Promise.all([bytes(p.file),texture(p.name==='clothes'?'desk-cloth'+s.id:p.map),['skin','clothes'].includes(p.name)?bytes(p.file.replace('.bin','-limbs.bin')).then(b=>new Uint8Array(b)):null]);const cards=p.name==='hair'||p.name==='brows';
  return {name:p.name,geo:geometry(p,data,limbs),mat:new T.MeshStandardMaterial({map,roughness:p.name==='eyes'?.38:p.name==='skin'?.68:.91,side:cards||p.name==='clothes'?T.DoubleSide:T.FrontSide,alphaTest:cards?.30:0})}
 }))})));
 export function seatedActor(parent,x,z,dir){
@@ -41,6 +49,7 @@ export function seatedActor(parent,x,z,dir){
  return {side:i?-1:1,s,e,w,upper,lower,palm}});
  const skeleton=new T.Skeleton([base,head,...arms.flatMap(a=>[a.upper,a.lower,a.palm]),chest]);root.updateMatrixWorld(true);skeleton.calculateInverses();
  let skin;for(let p of model.parts){let m=new T.SkinnedMesh(p.geo,p.mat);m.name=p.name;if(p.name==='skin')skin=m;m.castShadow=p.name!=='brows'&&p.name!=='eyes';m.receiveShadow=!['skin','eyes','brows'].includes(p.name);root.add(m);m.bind(skeleton,new T.Matrix4());m.normalizeSkinWeights()}
+ dressCrew({id,base,head,chest,neck:model.neck});
  root.position.set(x,.125,z);root.rotation.y=dir*Math.PI/2;parent.add(root);
  const unit=(a,b)=>b.clone().sub(a).normalize(),quat=(a,b)=>new T.Quaternion().setFromUnitVectors(a,b);
  function solve(a,target,orient){

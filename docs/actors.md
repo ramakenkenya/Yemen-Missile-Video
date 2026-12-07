@@ -21,3 +21,9 @@ Run `python tools/build-cast.py INPUT_DIRECTORY assets/cast` with NumPy, SciPy a
 [Stand behind the linen](../walk.html?detail=curtain) to see two seated profiles. One types, pauses and presses Return. The other picks up a sheet, indicates it and lowers it. [Move to the open side](../walk.html?detail=workspace) to see the keyboard, screen response, chairs and page. These gestures are illustrative. The editor text is fictional.
 
 Both views use the same clock and poses. The paper follows a contact vertex on the reviewer's hand. A second camera renders both performers and their furniture into a monochrome texture, with softer contrast for objects farther from the linen. The cloth diffuses this texture through folds and weave. No room colour or face texture passes through it.
+
+## Wardrobe in the reconstruction
+
+The editor wears an earth-toned jacket over a pale seated thobe with a folded sumada. The reviewer wears a sand-coloured thobe and a woven shawl over one shoulder. The headwrap follows the head as the editor looks down. The shawl follows the reviewer's upper body and stays clear of the paper. Both costumes cast their own silhouettes on the linen.
+
+The [Berkeley Yemen cultural brief](https://bimi.berkeley.edu/sites/default/files/bimi_policy_brief_yemenbatul.pdf) describes thobes and sumadas. [Yemen in Perspective, page 64](https://fieldsupport.dliflc.edu/products/cip/yemen/Yemen.pdf) describes northern men's coats, long robes and the shawl worn on the head or shoulders. The colours, wrap folds and pairing of garments are costume design choices for these fictional individuals. Their clothing carries no unit or faction insignia.

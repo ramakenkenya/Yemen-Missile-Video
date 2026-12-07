@@ -3,7 +3,7 @@ from pathlib import Path
 import sys, re, json, struct, collections
 import numpy as np
 from scipy.spatial.transform import Rotation
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 A=Path(sys.argv[1]); out=Path(sys.argv[2]);out.mkdir(parents=True,exist_ok=True)
 def obj(name):
     vs=[];uv=[];fs=collections.defaultdict(list);g=''
@@ -178,3 +178,9 @@ for actor,(hair,clothes,skin,mix) in enumerate([('short02','male_casualsuit01','
     catalog.append(pack)
 (out/'joints.json').write_text(json.dumps(joints)+'\n')
 (out/'catalog.json').write_text(json.dumps(catalog,indent=1)+'\n')
+
+# Recolour the existing garment UVs while preserving seams and light variation.
+for i, shades in enumerate([['#262724','#776a56','#b7ac92'],['#695e50','#cbbda7','#e4dac8']]):
+    grey = Image.open(out/f'garment{i}.webp').convert('L')
+    toned = ImageOps.colorize(ImageOps.autocontrast(grey, cutoff=.5), shades[0], shades[2], shades[1], midpoint=110)
+    toned.save(out/f'desk-cloth{i}.webp', quality=84)
