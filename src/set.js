@@ -1,3 +1,4 @@
+import {regional} from './regional.js';
 import {programPlates} from './popup.js';
 import * as T from '../vendor/three.module.min.js';
 import {curtain,sitter,escarpment,material,atmosphere,foliage} from './workshop.js';
@@ -68,7 +69,7 @@ export function makeSet(scene){
  if(fruitTree&&j%2===0){let q=P(ex*1.23,y-.20,ez*1.23),r=.089*s;orb('#b44935',q.x,q.y,q.z,r,r*1.07,r);part(gStick,'#8b412d',q.x,q.y+r,q.z,r*.4,r*.52,r*.4)}}
  }
  for(let t of [[-3.3,-2.75,.98],[-2.15,-2.81,.94],[-.8,-2.9,.99],[.55,-2.72,.82],[-2.8,-1.62,1.03],[-1.4,-1.38,1.17],[.12,-1.46,.96],[-.52,-.32,.83]])tree(...t);
- tree(6.06,-.47,1.16,false);
+ // The thorn tree is built separately with compound leaf sprays in regional.js.
  // A dedicated cutaway on the near left. Stage and desk remain fixed for the return.
  const ax=-3.88,az=2.02;
  box('#ba9e76',ax,.065,az,3.36,.13,1.75);box('#c79772',ax,.31,az-.73,3.28,.51,.12);box('#cc9f77',ax,1.57,az-.73,3.28,.16,.13);
@@ -93,6 +94,7 @@ export function makeSet(scene){
  const ft=surface(768,448,(p,w,h)=>{paper(p,w,h,'#cda76e');line(p,'04    /    FIELD ARCHIVE',35,67,24,red);line(p,'Offline toolkit',32,179,78,dark,true);for(let [i,t] of ['MODEL FLIGHTS','TEST SOFTWARE','COMPARE RESULTS'].entries()){p.fillStyle='#e1c69b';p.fillRect(33,217+i*65,699,55);line(p,t,46,254+i*65,27)}});
  sheet(ft,2.37,1.36,folder,0,.015,0,true);
  let notice=group('Account notice',2.97,.05,3.82);let nt=surface(512,256,(p,w,h)=>{paper(p,w,h,'#d7c6a4');line(p,'ACCOUNT ACCESS',26,92,49);line(p,'Closed',26,183,69,red,true)});sheet(nt,2.39,1.23,notice,0,.615,0);
+ regional(scene,{box,orb,beam,part,gLeaf,group,surface,sheet,paper,line});
  // Flush static batches once so camera and prop updates stay inexpensive.
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);

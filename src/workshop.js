@@ -73,7 +73,8 @@ export function escarpment(scene,x,z,w,h,d,i){
  let rr=shoulder*irregular;let elev=h*t+.042*sin(ang*3+t*5)*sin(t*PI)+.055*cos(ang*2+i)*t;
  if(j===levels)rr*=.84;
  v.push(x+w*rr*cos(ang)+.12*t,elev,z+d*rr*sin(ang));uv.push(a/seg*3,t*1.5);
- let k=.84+.13*sin(t*88+1.5*sin(ang*2)+i)+.06*cos(ang*7+t*8);c.push(k,k*.94,k*.84);
+ // Oblique laminae truncate against broader horizontal bedding contacts.
+ let lamina=cos(t*104+7*cos(ang+i)+Math.floor(t*4)*1.9);let k=.87+.07*sin(t*43+sin(ang))-.16*Math.max(0,lamina)**5+.035*cos(ang*7+t*8);c.push(k,k*.94,k*.84);
  if(j<levels&&a<seg){let n=j*(seg+1)+a;indices.push(n,n+seg+1,n+1,n+1,n+seg+1,n+seg+2)}
  }}
  let top=v.length/3;v.push(x+.12,h+.05,z);uv.push(.5,.5);c.push(.93,.87,.76);for(let a=0;a<seg;a++)indices.push(top,levels*(seg+1)+a+1,levels*(seg+1)+a);

@@ -7,8 +7,11 @@ const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-perform
 const sc=new T.Scene();sc.fog=new T.FogExp2('#a09a86',.018);const tick=makeSet(sc),cam=new T.PerspectiveCamera(52,1,.035,120);
 let exhibitTime=17,state={...stops[0]},keys=new Set(),touchKeys=new Map(),look=null,last=performance.now(),t=0,dirty=true,lastAnim=-1;
 stops.forEach((s,i)=>$('#stops').add(new Option(s.name,i)));
-function reset(){exhibitTime=17;state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear()}
-$('#reset').onclick=reset;$('#stops').onchange=reset;
+function reset(){exhibitTime=17;state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear();
+ $('#credit').textContent=state.note||'NORTHERN YEMEN  /  ILLUSTRATED SET';
+ const url=new URL(location.href);if(state.id)url.searchParams.set('detail',state.id);else url.searchParams.delete('detail');history.replaceState(null,'',url)}
+const selected=stops.findIndex(s=>s.id===new URLSearchParams(location.search).get('detail'));if(selected>=0){$('#stops').value=selected;reset()}
+ $('#reset').onclick=reset;$('#stops').onchange=reset;
 const lens=$('#lens');function zoom(){cam.fov=+lens.value;cam.updateProjectionMatrix();dirty=true}lens.oninput=zoom;
 canvas.onwheel=e=>{e.preventDefault();lens.value=+lens.value+Math.sign(e.deltaY)*2;zoom()};
 const valid=['w','a','s','d','q','e','arrowup','arrowdown','arrowleft','arrowright'];

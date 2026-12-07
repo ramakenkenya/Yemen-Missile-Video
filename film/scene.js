@@ -17,6 +17,8 @@ export async function makeFilm(canvas){
  else{let [x,y,z,b,h,d]=studio[id];p=[2.7+mix(x,b,k),mix(y,h,k),2.75+mix(z,d,k)];a=[2.7+(id==='safety'?-.04:0),.82,2.83];if(id==='end'){a[1]=.92;f=34}}
  // Match-cut on the watch to the same desk we saw in the opening.
  if(id==='return'&&q>=4.55){let j=ease((q-4.55)/4.5);p=[mix(-4.39,-4.04,j),mix(1.36,1.17,j),mix(4.53,3.72,j)];a=[-3.82,.92,2.01];f=39}
+ // Widen from the closing source note until the two margins of the physical book are visible.
+ if(id==='end'&&q>4.2){let j=ease((q-4.2)/2.95);p=p.map((v,i)=>mix(v,[.44,8.9,15.6][i],j));a=a.map((v,i)=>mix(v,[0,.42,.22][i],j))}
  // Shift the afternoon light toward dusk as the group returns to the screen.
  const sunlight=set.children.find(x=>x.isDirectionalLight);
  if(sunlight){sunlight.color.set(id==='return'?'#ffd4a5':id==='end'?'#f8ebd7':'#ffebc6');sunlight.intensity=id==='return'&&q>=4.55?1.52:2.45}
