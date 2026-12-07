@@ -78,6 +78,7 @@ export function makeSet(scene){
  box('#9e734d',ax,.63,az+.03,2.36,.085,.71);
  for(let i of [-1,1])for(let j of [-1,1])box('#73573f',ax+i*1.01,.35,az+.03+j*.25,.085,.54,.085)
  const performers=[sitter(scene,ax-.52,az-.20,1),sitter(scene,ax+.65,az-.19,-1)];
+ scene.userData.hookPerformers=performers.map(p=>p.rig);
  // A used notebook, graphite pencil, ceramic cup, and floor runner give the desk a human scale.
  for(let j=0;j<4;j++)box(j%2?ivory:'#af936b',ax-.88,.684+j*.009,az+.03,.29,.008,.23,0,.12,0);
  beam('#8f5b35',V(ax-.99,.72,az+.14),V(ax-.70,.72,az+.23),.013);

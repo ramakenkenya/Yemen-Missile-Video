@@ -45,3 +45,9 @@ The interior and village are designed miniatures. Saʿdah is a regional visual r
 The build contains no narration, sound mix, map fly-in or finished film export. The original 4K footage and storyboard are visual references and are not redistributed here.
 
 **Save frame** in the walk view downloads the current camera image without interface controls. The set remains an editorial miniature, with procedural assets and anonymous characters. The camera, lighting and materials can be revised without replacing the storyboard or the original reference cut.
+
+## Opening film
+
+[Play the 10.5-second intro](./intro/). A cartographic globe descends over Yemen, dissolves into an illustrated workspace, then pulls back across the bound report. The voice is a temporary synthetic guide. The screen, room and figures are invented editorial illustrations. No exact site is marked.
+
+The timeline is in `intro/scene.js`. The globe texture uses Natural Earth country geometry distributed with QGIS. Its surface shading is illustrative. `intro/source/atlas.py` rebuilds the texture from a Natural Earth country GeoJSON with a NAME attribute. Play, mute and scrub controls are in `intro/index.html`.

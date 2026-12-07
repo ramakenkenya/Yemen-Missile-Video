@@ -60,9 +60,10 @@ export function sitter(parent,x,z,dir){
  const palm=new T.Group();root.add(palm);ell(palm,skin,0,0,0,.047,.025,.066);for(let n=0;n<4;n++){ell(palm,skin,(n-1.5)*.018,-.005,.059,.009,.012,.034-n*.003)}ell(palm,skin,-side*.042,.002,.032,.017,.017,.037);
  arms.push({side,A,upper,lower,joint,palm})}
  function fit(o,a,b){let d=b.clone().sub(a);o.position.copy(a).lerp(b,.5);o.scale.y=d.length();o.quaternion.setFromUnitVectors(axis,d.normalize())}
- return (t,s)=>{head.rotation.y=.13*dir+.12*sin(t*.72+dir);head.rotation.x=.13+.12*sin(t*.58+dir);head.rotation.z=dir*.035;
+ const animate=(t,s)=>{head.rotation.y=.13*dir+.12*sin(t*.72+dir);head.rotation.x=.13+.12*sin(t*.58+dir);head.rotation.z=dir*.035;
  for(let {A,side,upper,lower,joint,palm} of arms){let active=side===dir,wave=sin(s.hand*PI),w=V(side*(active?.12:.16),.585+(active?.024*wave:.008*sin(t*2)),(active?.34+.093*wave:.26));
  let n=w.clone().sub(A),distance=n.length();n.normalize();let bend=V(side*.68,-1,-.32);bend.addScaledVector(n,-bend.dot(n)).normalize();let l=.247,l2=.246,q=(l*l-l2*l2+distance*distance)/(2*distance),e=A.clone().addScaledVector(n,q).addScaledVector(bend,Math.sqrt(Math.max(0,l*l-q*q)));fit(upper,A,e);fit(lower,e,w);joint.position.copy(e);palm.position.copy(w);palm.rotation.y=side*.13}}
+ animate.rig={head,arms};return animate;
 }
 export function escarpment(scene,x,z,w,h,d,i){
  const seg=78,levels=43,v=[],uv=[],indices=[],c=[];
