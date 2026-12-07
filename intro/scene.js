@@ -4,7 +4,7 @@ export const duration=10.5;
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),ramp=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
 function V(a){return new T.Vector3(...a)}
 const cart=(lon,lat,r=1)=>{let a=lon*Math.PI/180,b=lat*Math.PI/180;return new T.Vector3(r*Math.cos(b)*Math.cos(a),r*Math.sin(b),-r*Math.cos(b)*Math.sin(a))};
-export async function makeIntro(canvas){
+export async function makeIntro(canvas,{extend}={}){
  const W=canvas.width,H=canvas.height,c=canvas.getContext('2d'),ww=1280,hh=720;
  const rc=document.createElement('canvas'),r=new T.WebGLRenderer({canvas:rc,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;
  const geo=new T.Scene(),set=new T.Scene();set.fog=new T.FogExp2('#b8ac91',.018);
@@ -54,7 +54,8 @@ export async function makeIntro(canvas){
  let p=cart(47.2,15.7,1.003).project(globeCam),x=(p.x+1)*ww/2,y=(-p.y+1)*hh/2;
  c.save();c.globalAlpha=ramp(t,.54,1.52);c.textAlign='center';c.font='bold 28px sans-serif';c.lineWidth=4;c.strokeStyle='rgba(45,48,36,.6)';c.strokeText('Y E M E N',x,y);c.fillStyle='#fff1d1';c.fillText('Y E M E N',x,y);c.restore();
  }
- function frame(t){t=Math.max(0,Math.min(duration,t));c.save();c.scale(W/ww,H/hh);c.clearRect(0,0,ww,hh);
+ const continuation=extend?.({set,cam,r,rc,c,W,H,ww,hh,update});
+ function frame(t){if(continuation && t>=duration){continuation(t);return}t=Math.max(0,Math.min(duration,t));c.save();c.scale(W/ww,H/hh);c.clearRect(0,0,ww,hh);
  if(t<2.86)atlas(t);if(t>=2.12){c.save();c.globalAlpha=ramp(t,2.12,2.86);desk(t);c.restore()}
  c.fillStyle=shadows;c.fillRect(0,490,ww,230);
  const phase=t<2.5?0:t<6.46?1:2;

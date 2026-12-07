@@ -1,7 +1,26 @@
 # The report comes alive
-A browser film set by Rama Ken. An illustrated northern Yemen landscape unfolds on a printed report. Stage two visits to the same desk, travel through the orchard and reveal three editorial cards. This is a silent, 40-second camera study.
+A browser film set by Rama Ken. An illustrated northern Yemen landscape unfolds on a printed report. Stage two visits to the same desk, travel through the orchard and reveal three editorial cards. The original 40-second camera study remains available alongside the full film.
 
 ![The illustrated report spread with orchard, miniature room and earthen towers](docs/set-preview.jpg)
+
+## Full film
+     
+[Play the complete 86.5-second sequence](./film/?play=1). Jump to any of ten scenes, scrub by time, enable original foley, or read the transcript. The opening uses the same globe descent, miniature room and report reveal as the standalone intro. The full cut leaves the voice track open for Rama.
+
+| Cue | What changes on the page |
+| --- | --- |
+| 00:00 | The camera descends over Yemen, enters the workroom, then pulls back to the printed source. |
+| 00:10.5 | Three paper models rise in the order of the caption cues. |
+| 00:23 | A hinged laptop opens. Three bars mark writing, research and review. |
+| 00:29.8 | A simulation ledger turns to a single illustrated field-test record. |
+| 00:38.7 | A pocket watch advances. On “within hours” the picture returns to the desk in dusk light. |
+| 00:48.4 | A small letterpress stamps request slips. One passes through. The slip count is illustrative. |
+| 00:55 | A loupe follows log entries. An access stamp lands and two sealed envelopes separate. |
+| 01:03.9 | A cloth-bound case opens. The cartridge remains in its recess beside a disconnected plug. |
+| 01:10.1 | Three hinged leaves reveal the toolkit activities in order. All marks are editorial illustrations. |
+| 01:19.3 | The lens eases back from a source note on the limits of the evidence. |
+
+`film/timeline.js` defines the caption and edit timings. The layered paper, fabric grain, brasswork, motes and camera animation are deterministic for scrubbing. `film/source/foley.py` synthesizes the optional stereo effects. The captions use a single reported field test, qualify its apparent failure and attribute the closing assessment to Anthropic.
 
 ## Open the set
 
