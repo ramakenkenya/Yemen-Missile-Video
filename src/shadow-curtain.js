@@ -32,9 +32,10 @@ const frag=`
  #include <tonemapping_fragment>
  #include <colorspace_fragment>
  }`;
-export function rearCurtain(scene,x,z){
+export function rearCurtain(scene,x,z,{highResolution=false}={}){
  const group=new T.Group();group.name='Rear curtain · desk performance';group.position.set(x,1.022,z);group.rotation.y=Math.PI;scene.add(group);
- const target=new T.WebGLRenderTarget(640,336,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
+ const scale=highResolution?2:1;
+ const target=new T.WebGLRenderTarget(640*scale,336*scale,{minFilter:T.LinearFilter,magFilter:T.LinearFilter});
  const camera=new T.OrthographicCamera(-1.7,1.7,.885,-.885,.05,6);
  camera.position.set(x,1.022,z-2);camera.lookAt(x,1.022,z);camera.layers.set(6);
  const ink=new T.ShaderMaterial({side:T.DoubleSide,vertexShader:`#include <common>

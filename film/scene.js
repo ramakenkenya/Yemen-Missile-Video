@@ -6,9 +6,9 @@ const studio={
  software:[-.95,1.80,4.95,.70,1.52,4.03],field:[-.48,1.43,4.36,.72,1.62,4.10],return:[-.82,1.67,4.48,.61,1.44,4.04],safety:[.73,1.78,4.6,-.41,1.56,4.14],
  response:[-.82,1.62,4.32,.51,1.43,4.21],archive:[1.29,2.23,4.56,.48,1.64,4.13],toolkit:[.59,1.75,4.36,-.50,1.59,4.24],end:[.55,1.53,4.46,1.38,2.62,5.76]
 };
-export async function makeFilm(canvas){
+export async function makeFilm(canvas,{captions=true}={}){
  let reset=()=>{};let first=true;
- const draw=await makeIntro(canvas,{extend:({set,cam,r,rc,c,W,H,ww,hh,update})=>{
+ const draw=await makeIntro(canvas,{captions,extend:({set,cam,r,rc,c,W,H,ww,hh,update})=>{
  const exhibits=buildExhibits(set),credit=set.children.find(o=>o.material?.map?.image?.width===1280&&o.geometry?.type==='PlaneGeometry');reset=()=>{exhibits('',0,0);let light=set.children.find(x=>x.isDirectionalLight);if(light)light.intensity=2.45;if(credit)credit.visible=true};
  const shade=c.createLinearGradient(0,515,0,720);shade.addColorStop(0,'rgba(21,26,20,0)');shade.addColorStop(.65,'rgba(21,26,20,.66)');shade.addColorStop(1,'rgba(18,23,17,.92)');
  return function render(t){const {s,i,q,caption}=frameAt(t),k=ease(q/(s.end-s.start)),id=s.id;
@@ -23,7 +23,7 @@ export async function makeFilm(canvas){
  const sunlight=set.children.find(x=>x.isDirectionalLight);
  if(sunlight){sunlight.color.set(id==='return'?'#ffd4a5':id==='end'?'#f8ebd7':'#ffebc6');sunlight.intensity=id==='return'&&q>=4.55?1.52:2.45}
  cam.position.set(...p);cam.lookAt(...a);cam.fov=f;cam.updateProjectionMatrix();r.render(set,cam);
- c.save();c.scale(W/ww,H/hh);c.drawImage(rc,0,0,ww,hh);c.fillStyle=shade;c.fillRect(0,515,ww,205);
+ c.save();c.scale(W/ww,H/hh);c.drawImage(rc,0,0,ww,hh);if(!(typeof captions==='function'?captions():captions)){c.restore();return}c.fillStyle=shade;c.fillRect(0,515,ww,205);
  c.fillStyle='#f7e7c6';c.font='bold 15px sans-serif';c.fillText('RAMA KEN    /    FIELD EDITION',42,47);c.fillStyle='#9c5139';c.fillRect(42,60,66,3);
  c.font='bold 15px sans-serif';c.fillStyle='#f4c698';c.fillText(String(i+1).padStart(2,'0')+'    /    '+s.title.toUpperCase(),44,620);
  c.font='38px Georgia,serif';c.fillStyle='#fff4dd';c.fillText(caption,42,677,1196);c.restore()

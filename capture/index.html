@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#202923">
+<title>4K export · The report comes alive</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+main{max-width:1250px;padding:20px clamp(14px,3vw,30px) 34px}
+canvas{aspect-ratio:16/9;height:auto;background:#171e18;border:1px solid var(--line)}
+h1{margin:0 0 12px}.row{flex-wrap:wrap;margin:12px 0;gap:10px}
+label{display:inline-flex;align-items:center;gap:6px}
+select,input{max-width:100%;color:var(--ink);background:#29382e;border:1px solid #62695a;border-radius:4px;padding:6px;font:inherit}
+input[type=number]{width:6.3em}input[type=range]{flex-basis:100%}
+progress{width:100%;accent-color:var(--accent)}
+#status-text,#support{color:var(--muted);margin:8px 0}
+a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><a class="route" href="../">Interactive set</a><a class="route" href="../walk.html">Walk the set</a></header>
+<main>
+<h1>4K export</h1>
+<canvas id="preview" width="1280" height="720" aria-label="Preview of the selected camera shot"></canvas>
+<div class="row">
+<label>Shot <select id="shot" disabled></select></label>
+<label>Start (s) <input id="start" type="number" min="0" step=".001" disabled></label>
+<label>End (s) <input id="end" type="number" min="0" step=".001" disabled></label>
+<label>Frame rate <select id="rate"><option>24</option><option selected>25</option><option>30</option></select> fps</label>
+<label><input type="checkbox" id="captions"> Include captions</label>
+</div>
+<div class="row"><label for="time">Preview frame</label><output id="clock">0.000 s</output><input id="time" aria-label="Preview frame time" type="range" min="0" step=".001" disabled></div>
+<div class="row"><button class="primary" id="video" disabled>Render 4K video</button><button id="still" disabled>Save 4K PNG</button><button id="cancel" hidden>Cancel render</button></div>
+<progress id="progress" value="0" max="1" hidden aria-label="Export progress"></progress>
+<p id="status-text" role="status">Loading the set…</p>
+<p id="support">Exports are 3840 × 2160. Video is silent WebM (VP9) so you can add your narration and sound in the edit.</p>
+</main>
+<script type="module" src="./studio.js"></script>
+</body>
+</html>

@@ -98,3 +98,15 @@ The storyboard supplies the regional art direction. Additional checks include [t
 [Walk into the wadi](./walk.html?detail=wadi) and select **Wind sound off** to switch it on. A crosswind carries short veils and saltating grains along the ground. Each gust also lifts the loose edge of the gathered curtain. The two seated figures and the laptop stay sheltered. Sound is optional in the walk, camera study and full film. The opening MP4 includes the wind under the temporary narration.
 
 The stereo wind is an original synthesized ambience with a 24-second cycle. Run `python tools/build-wind.py` to recreate the loop and both mixes from the original guide and foley. The ground effect uses a seeded distribution, two draw calls and time-based motion so scrubbing selects the same gust.
+
+## 4K footage
+
+Open **4K export** from the film or the interactive set. Select a shot or a time range, match the frame rate of your footage, and render at 3840 × 2160. Captions are off by default so you can add your own in the edit. The video is a silent VP9 WebM. Use an up-to-date desktop browser with 4K VP9 WebCodecs encoding, such as Chrome. Export a short shot first to check your browser and editor.
+
+For an editor that needs MP4, remuxing is insufficient. Transcode the VP9 picture to H.264:
+
+```sh
+ffmpeg -i shot.webm -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p shot.mp4
+```
+
+For a still of your own camera position, use **Save 4K frame** in **Walk the set**. The walkthrough keeps its regular live resolution, and each downloaded PNG is rendered independently at 3840 × 2160.

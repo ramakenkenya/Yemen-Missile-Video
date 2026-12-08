@@ -7,7 +7,7 @@ import * as T from '../vendor/three.module.min.js';
 import {curtain,escarpment,material,atmosphere,foliage} from './workshop.js';
 import {actionAt} from './shots.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z), PI=Math.PI;
-export function makeSet(scene){
+export function makeSet(scene,{highResolution=false}={}){
  let seed=933071;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
  const paints=new Map(),batches=new Map(),gBox=new T.BoxGeometry(1,1,1),gOrb=new T.IcosahedronGeometry(1,1),gRock=new T.CylinderGeometry(1,1.05,1,13),gStick=new T.CylinderGeometry(.75,1,1,7),gLeaf=foliage();
  const paint=c=>{if(typeof c!=='string')return c;if(!paints.has(c))paints.set(c,material(c,['#9e734d','#73573f','#72543b','#70553c','#736044'].includes(c)?'wood':'earth'));return paints.get(c)};
@@ -79,7 +79,7 @@ export function makeSet(scene){
  for(let k of [-1,1]){box('#be916e',ax+k*1.36,1.05,az-.72,.55,1.12,.14);box('#7b573b',ax+k*1.09,1.06,az-.70,.065,1.04,.16)}
  box('#775339',ax,.60,az-.70,2.31,.073,.19);box('#775339',ax,1.48,az-.70,2.31,.06,.16);for(let i of [-1,1])box('#926b49',ax+i*.39,1.04,az-.728,.03,.90,.053);
  
- const walkBehind=rearCurtain(scene,ax,az-1.02);
+ const walkBehind=rearCurtain(scene,ax,az-1.02,{highResolution});
  const moveCloth=curtain(scene,ax,az-.51);
  const desk=workstation(scene,ax,az);
  scene.userData.hookPerformers=desk.performers.map(p=>p.rig);
@@ -94,7 +94,7 @@ export function makeSet(scene){
  // Flush static batches once so camera and prop updates stay inexpensive.
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
  let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
- let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
+ let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.setScalar(highResolution?4096:2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
  return function update(t,performerTime=t,weatherTime=performerTime){let s=actionAt(t);
  desk.tick(performerTime);walkBehind(weatherTime);sand(weatherTime);moveCloth(weatherTime,gust(weatherTime));
  exhibits(t,s.cards);

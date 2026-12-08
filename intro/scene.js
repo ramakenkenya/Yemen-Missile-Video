@@ -1,15 +1,16 @@
 import * as T from '../vendor/three.module.min.js';
 import {makeSet} from '../src/set.js';
+import {assertUHD, UHD_WIDTH} from '../src/capture.js';
 export const duration=10.5;
 const clamp=x=>Math.max(0,Math.min(1,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),ramp=(t,a,b)=>ease((t-a)/(b-a)),mix=(a,b,t)=>a+(b-a)*t;
 function V(a){return new T.Vector3(...a)}
 const cart=(lon,lat,r=1)=>{let a=lon*Math.PI/180,b=lat*Math.PI/180;return new T.Vector3(r*Math.cos(b)*Math.cos(a),r*Math.sin(b),-r*Math.cos(b)*Math.sin(a))};
-export async function makeIntro(canvas,{extend}={}){
+export async function makeIntro(canvas,{extend,captions=true}={}){
  const W=canvas.width,H=canvas.height,c=canvas.getContext('2d'),ww=1280,hh=720;
- const rc=document.createElement('canvas'),r=new T.WebGLRenderer({canvas:rc,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;
+ const rc=document.createElement('canvas'),r=new T.WebGLRenderer({canvas:rc,antialias:true,preserveDrawingBuffer:true});r.setSize(W,H,false);if(W===UHD_WIDTH)assertUHD(r);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.08;
  const geo=new T.Scene(),set=new T.Scene();set.fog=new T.FogExp2('#b8ac91',.018);
  const cam=new T.PerspectiveCamera(35,W/H,.025,130),globeCam=new T.PerspectiveCamera(34,W/H,.001,12);
- const update=makeSet(set);const globeTexture=await new T.TextureLoader().loadAsync(new URL('./media/atlas.jpg',import.meta.url).href);globeTexture.colorSpace=T.SRGBColorSpace;globeTexture.anisotropy=8;
+ const update=makeSet(set,{highResolution:W===UHD_WIDTH});const globeTexture=await new T.TextureLoader().loadAsync(new URL('./media/atlas.jpg',import.meta.url).href);globeTexture.colorSpace=T.SRGBColorSpace;globeTexture.anisotropy=8;
  geo.background=new T.Color('#243637');const globe=new T.Mesh(new T.SphereGeometry(1,168,104),new T.MeshStandardMaterial({map:globeTexture,roughness:1}));geo.add(globe,new T.AmbientLight('#ffebc7',1.72));
  const light=new T.DirectionalLight('#fff8e5',2.20);light.position.copy(cart(13,57,4));geo.add(light);
  // A higher-resolution regional plate maintains coastlines at the end of the descent.
@@ -47,6 +48,7 @@ export async function makeIntro(canvas,{extend}={}){
  const continuation=extend?.({set,cam,r,rc,c,W,H,ww,hh,update});
  function frame(t){if(continuation && t>=duration){continuation(t);return}t=Math.max(0,Math.min(duration,t));c.save();c.scale(W/ww,H/hh);c.clearRect(0,0,ww,hh);
  if(t<2.86)atlas(t);if(t>=2.12){c.save();c.globalAlpha=ramp(t,2.12,2.86);desk(t);c.restore()}
+ if (!(typeof captions==='function'?captions():captions)) {c.restore();return}
  c.fillStyle=shadows;c.fillRect(0,490,ww,230);
  const phase=t<2.5?0:t<6.46?1:2;
  c.fillStyle='#f9ebca';c.font='bold 15px sans-serif';c.fillText('RAMA KEN    /    FIELD EDITION',42,47);

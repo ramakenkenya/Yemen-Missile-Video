@@ -1,3 +1,4 @@
+import {saveWalkFrame} from './capture.js';
 import {windListen} from './wind-listen.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeSet} from './set.js';
@@ -24,7 +25,19 @@ canvas.onpointerdown=e=>{canvas.focus();if(look)return;canvas.setPointerCapture(
 canvas.onpointermove=e=>{if(look?.id!==e.pointerId)return;state.yaw-=(e.clientX-look.x)*.005;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch-(e.clientY-look.y)*.004));look.x=e.clientX;look.y=e.clientY;dirty=true};
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(look?.id===e.pointerId)look=null};
 function resize(){r.setPixelRatio(Math.min(devicePixelRatio,1.45));r.setSize(stage.clientWidth,stage.clientHeight,false);cam.aspect=stage.clientWidth/stage.clientHeight;cam.updateProjectionMatrix();dirty=true}new ResizeObserver(resize).observe(stage);resize();
-$('#still').onclick=()=>{r.render(sc,cam);canvas.toBlob(blob=>{if(!blob)return;let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Yemen-set-frame.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)},'image/png')};
+const stillButton=$('#still'),captureNote=$('#capture-note');
+stillButton.onclick=async()=>{
+ stillButton.disabled=true;
+ captureNote.textContent='Rendering 4K frame…';
+ try {
+  await saveWalkFrame(r,sc,cam);
+  captureNote.textContent='4K PNG downloaded.';
+ } catch (error) {
+  captureNote.textContent=error.message;
+ } finally {
+  stillButton.disabled=false;
+ }
+};
 function frame(now){let seconds=(now-last)/1000,dt=Math.min(seconds,.08);last=now;if(!document.hidden){let active=new Set([...keys,...touchKeys.values()]),v=(...ks)=>+ks.some(k=>active.has(k));if(active.size){state=advance(state,{forward:v('w','arrowup')-v('s','arrowdown'),right:v('d')-v('a'),lift:v('e')-v('q'),turn:v('arrowleft')-v('arrowright')},dt);dirty=true}
  t+=Math.max(0,seconds);if(t-lastAnim>1/24){tick(stops[+$('#stops').value].name==='Program exhibits'?(exhibitTime=Math.min(21.7,exhibitTime+(t-lastAnim))):2.2+.6*Math.sin(t*.72),t);lastAnim=t;syncWind();dirty=true}
  if(dirty){cam.position.set(state.x,state.h,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,state.yaw,0,'YXZ');r.render(sc,cam);dirty=false;canvas.dataset.pose=[state.x,state.h,state.z,state.yaw,state.pitch].map(v=>v.toFixed(3)).join(',')}} requestAnimationFrame(frame)}
