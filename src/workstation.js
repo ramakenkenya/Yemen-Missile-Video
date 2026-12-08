@@ -19,7 +19,7 @@ export function workstation(scene,x,z){
  box(lid,'Laptop display','#303731',.411,.285,.016,0,.142,0);
  function display(){const c=document.createElement('canvas');c.width=400;c.height=244;const ctx=c.getContext('2d'),tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
  const plane=new T.Mesh(new T.PlaneGeometry(.389,.263),new T.MeshBasicMaterial({map:tex}));plane.rotation.y=Math.PI;plane.position.set(0,.143,-.009);lid.add(plane);let last='';
- return b=>{const count=Math.min(12,Math.floor((b.t%7.2)*8)),status=b.checked>.52,k=count+'-'+status;if(last===k)return;last=k;
+ return b=>{if(scene.userData.fieldDisplay){const step=Math.min(18,Math.floor(b.t*6)),key='simulation-'+step;if(last===key)return;last=key;ctx.fillStyle='#1b302e';ctx.fillRect(0,0,400,244);ctx.fillStyle='#c5d9ba';ctx.font='bold 20px sans-serif';ctx.fillText('SIMULATION   /   REVIEW',16,32);for(let row=0;row<2;row++){ctx.strokeStyle=row?'#e4ae6e':'#8dc4ac';ctx.lineWidth=3;ctx.beginPath();for(let i=0;i<=step;i++){let x=23+i*19,y=86+row*67-15*Math.sin(i*.68+row*.7)-5*Math.cos(i*.97);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)}ctx.stroke()}ctx.fillStyle='#e5dbc0';ctx.font='16px monospace';ctx.fillText(step>=17?'REVIEWING RUN':'RUN IN PROGRESS',16,218);tex.needsUpdate=true;return}const count=Math.min(12,Math.floor((b.t%7.2)*8)),status=b.checked>.52,k=count+'-'+status;if(last===k)return;last=k;
  ctx.fillStyle='#203833';ctx.fillRect(0,0,400,244);ctx.fillStyle='#ede4cc';ctx.font='bold 23px sans-serif';ctx.fillText('Session notes',20,40);
  ctx.font='20px monospace';ctx.fillStyle='#b3cdb6';ctx.fillText('check(notes)'.slice(0,count),20,100);ctx.fillStyle=status?'#ecd098':'#92a49a';ctx.fillText(status?'Review complete':'Editing',20,172);tex.needsUpdate=true}}
  const draw=display();

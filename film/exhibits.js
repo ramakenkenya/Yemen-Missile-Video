@@ -1,5 +1,6 @@
 // Miniature book arts. Every mechanism in this file moves paper, light or a camera.
 import * as T from '../vendor/three.module.min.js';
+import {fieldStudy,caseStudy,closingType} from './sculptures.js';
 import {material} from '../src/workshop.js';
 const pi=Math.PI, tau=2*pi, clamp=x=>Math.max(0,Math.min(1,x)), E=x=>(x=clamp(x),x*x*(3-2*x)),slide=(t,a,b)=>E((t-a)/(b-a));
 const V=(x,y,z)=>new T.Vector3(x,y,z);
@@ -37,19 +38,7 @@ export function buildExhibits(scene){
  box(p,ink,0,.12,.38,2.82,.13,1.03);for(let j=0;j<4;j++)for(let i=0;i<13;i++)box(p,ivory,-1.12+i*.185,.202,.16+j*.135,.143,.035,.085);
  return q=>{lid.rotation.x=-.20-.75*(1-slide(q,0,1.4));bars.forEach((b,i)=>{b.scale.x=.04+.39*slide(q,.5+i*.95,2.7+i*.95);b.position.x=.48+b.scale.x/2})}
  });
- // Two separate leaves pivot on a binding, exchanging a simulation print for a field record.
- stage('field',p=>{
- let left=group(p,-.76,0,0),right=group(p,.77,0,-.025);
- for(let [i,g] of [left,right].entries()){
- panel(g,i?wood:cloth,0,.87,0,1.49,1.69);print(g,1.39,1.59,c=>{txt(c,i?'PLATE B   /   FIELD RECORD':'PLATE A   /   DESK RECORD',.06,.10,.05);rule(c,.14);
- txt(c,i?'Field test':'Simulation',.055,.30,.133,'#3c4536',true);
- if(!i){for(let k=0;k<6;k++){rect(c,.08,.40+k*.057,.82,.005,'#b4aa8e');for(let j=0;j<9;j++)rect(c,.09+j*.097,.39,.003,.31,'#c9bca3')}
- path(c,[[.08,.62],[.27,.62],[.27,.50],[.48,.50],[.48,.58],[.71,.58],[.71,.46],[.91,.46]],'#506a5c',.013)}
- else{for(let k=0;k<3;k++){let pts=[[.06,.78]];for(let j=0;j<=27;j++){let x=.06+j*.032;pts.push([x,.50+.077*k+.045*Math.sin(j*.61+k*2)+.014*Math.cos(j*2.4)])}pts.push([.925,.78]);path(c,pts,['#bda789','#a28c70','#7e775d'][k],0,true)}}
- rule(c,.82);txt(c,i?'ONE REPORTED TEST':'SOFTWARE UNDER REVIEW',.06,.91,.052)},0,.87,.026)}
- for(let j=0;j<6;j++)ring(p,brass,0,.23+j*.235,.038,.050,.010);
- return q=>{left.rotation.y=-.28+.14*slide(q,0,2.8);right.rotation.y=-1.50+1.47*slide(q,3.7,5.3)}
- });
+ stage('field',fieldStudy);
  // An embossed pocket watch sits beside a folded return slip.
  stage('return',p=>{
  let clock=group(p,-.73,.88,.06);const body=mesh(clock,new T.CylinderGeometry(.72,.72,.15,64),brass);body.rotation.x=pi/2;
@@ -81,30 +70,8 @@ export function buildExhibits(scene){
  print(g,1.10,.70,c=>{path(c,[[0,1],[.45,.36],[.54,.36],[1,1]],'#ac9672');path(c,[[0,0],[.50,.60],[1,0]],'#8b755d',.015);txt(c,i?'PRIVATE SECTOR':'PUBLIC SECTOR',.07,.89,.081)},0,0,.023,i?'#e4d4af':'#ebdfbf');oval(g,red,0,-.014,.044,.073,.069,.022);return g});
  return q=>{lens.position.x=-1.04+.48*slide(q,0,2.4);lens.position.y=.98-.29*slide(q,0,2.4);lens.visible=q<3.15;badge.visible=q>=2.7;badge.position.z=.22+.56*(1-slide(q,2.7,3.35));envelopes.forEach((o,i)=>{let k=slide(q,4.8+i*.65,6.4+i*.65);o.visible=k>0;o.position.set(.34+.59*i+.42*k,.73+(i?.22:-.22)*k,.04+.09*i);o.rotation.z=(i?.07:-.075)*k;o.scale.setScalar(.40+.60*k)})}
  });
- // Cloth-bound archive case with a real hinged lid, turned brass catches and lining.
- function archive(p){
- box(p,cloth,0,.23,.13,3.0,.42,.98);box(p,brass,0,.44,.13,3.01,.032,.98);
- for(let s of [-1,1]){box(p,brass,s*1.26,.28,.636,.20,.14,.028);box(p,wood,s*1.26,.28,.657,.08,.06,.022)}
- let lid=group(p,0,.45,-.35);box(lid,cloth,0,.53,0,3.01,1.05,.105);
- print(lid,2.87,.93,c=>{rule(c,.16);txt(c,'STANDALONE ARCHIVE',.06,.42,.19,'#d1bb90',true);txt(c,'OFFLINE     /     LOCAL COPY',.063,.75,.090,'#e1cda8');rule(c,.87)},0,.53,.056,'#344d43');
- const plug=group(p,1.9,.23,.28);tube(plug,char,[[.05,0,0],[.29,.06,0],[.41,-.11,.15],[.60,-.16,.28]],.035);box(plug,char,-.035,0,0,.17,.12,.13);box(plug,brass,-.14,0,0,.09,.075,.085);
- // A removable media cartridge stays in its recess when the case is opened.
- box(p,char,-.24,.465,.17,1.42,.08,.64);box(p,sage,-.24,.514,.17,1.18,.024,.40);
- for(let j=0;j<6;j++)box(p,brass,.16+j*.059,.512,.21,.025,.018,.31);
- return {lid,plug}
- }
- stage('archive',p=>{let {lid,plug}=archive(p);return q=>{lid.rotation.x=1.52-1.59*slide(q,.58,3.55);plug.position.x=1.62+.30*slide(q,1.1,2.35)}});
- stage('toolkit',p=>{let {lid}=archive(p);lid.rotation.x=-.12;
- const tiles=['Model flights','Test software','Compare results'].map((title,i)=>{
- let leaf=group(p,-1.08+i*1.08,.45,.34);panel(leaf,pages,0,.62,0,1.03,1.24);
- print(leaf,.99,1.20,c=>{txt(c,'0'+(i+1)+'   /   TOOL',.07,.11,.057);rule(c,.16);
- if(!i){for(let j=0;j<4;j++)path(c,Array.from({length:27},(_,k)=>{let a=k*tau/26;return [.50+(.34-j*.065)*Math.cos(a),.45+(.14+j*.014)*Math.sin(a)+.058*Math.cos(a)]}),'#748477',.009)}
- else if(i===1){for(let j=0;j<3;j++){rect(c,.17,.27+j*.13,.10,.07,'#738e78');path(c,[[.18,.30+j*.13],[.205,.325+j*.13],[.25,.27+j*.13]],'#eee5cd',.01);rect(c,.37,.29+j*.13,.4-j*.045,.021,'#686e5c')}}
- else{for(let j=0;j<4;j++){rect(c,.14,.28+j*.082,.31+j*.08,.024,'#8b7056');rect(c,.14,.308+j*.082,.45+j*.031,.017,'#647967')}}
- rule(c,.72);txt(c,title,.055,.87,.115,'#343b31',true)},0,.62,.023);return leaf});
- return q=>tiles.forEach((o,i)=>{let k=slide(q,.12+i*2.75,1.57+i*2.75);o.rotation.x=-1.50+1.46*k;o.position.z=.40+.045*i;o.visible=k>0})});
- stage('end',p=>{let folio=group(p,0,.08,0);for(let i=0;i<5;i++)panel(folio,i===0?cloth:pages,.012*i,.85,.008*i,3.25,1.62);
- print(folio,3.18,1.55,c=>{txt(c,'ANTHROPIC     /     SEPTEMBER 2026',.065,.16,.056,'#854a35');rule(c,.23);txt(c,'No evidence of',.06,.48,.17,'#344438',true);txt(c,'operational deployment.',.06,.69,.15,'#344438',true);rule(c,.79);txt(c,'END OF CASE NOTE      •      GTG-87001',.065,.92,.049)},.046,.85,.065);
- return q=>{folio.rotation.x=-.16+.13*slide(q,0,2.1)}});
+ stage('archive',p=>caseStudy(p,false));
+ stage('toolkit',p=>caseStudy(p,true));
+ stage('end',closingType);
  return (id,q,t)=>{pieces.forEach(({p,tick},k)=>{p.visible=k===id;if(p.visible)tick(q)})}
 }
