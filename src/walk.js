@@ -40,7 +40,7 @@ stillButton.onclick=async()=>{
 };
 function frame(now){let seconds=(now-last)/1000,dt=Math.min(seconds,.08);last=now;if(!document.hidden){let active=new Set([...keys,...touchKeys.values()]),v=(...ks)=>+ks.some(k=>active.has(k));if(active.size){state=advance(state,{forward:v('w','arrowup')-v('s','arrowdown'),right:v('d')-v('a'),lift:v('e')-v('q'),turn:v('arrowleft')-v('arrowright')},dt);dirty=true}
  t+=Math.max(0,seconds);if(t-lastAnim>1/24){tick(stops[+$('#stops').value].name==='Program exhibits'?(exhibitTime=Math.min(21.7,exhibitTime+(t-lastAnim))):2.2+.6*Math.sin(t*.72),t);lastAnim=t;syncWind();dirty=true}
- if(dirty){cam.position.set(state.x,state.h,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,state.yaw,0,'YXZ');r.render(sc,cam);dirty=false;canvas.dataset.pose=[state.x,state.h,state.z,state.yaw,state.pitch].map(v=>v.toFixed(3)).join(',')}} requestAnimationFrame(frame)}
+ if(dirty){const near=state.id==='curtain'&&Math.abs(state.x+3.85)<.23&&Math.abs(state.z+1.08)<.26&&Math.cos(state.yaw)<-.96?1.58:.035;if(cam.near!==near){cam.near=near;cam.updateProjectionMatrix()}cam.position.set(state.x,state.h,state.z);cam.rotation.order='YXZ';cam.rotation.set(state.pitch,state.yaw,0,'YXZ');r.render(sc,cam);dirty=false;canvas.dataset.pose=[state.x,state.h,state.z,state.yaw,state.pitch].map(v=>v.toFixed(3)).join(',')}} requestAnimationFrame(frame)}
 document.addEventListener('visibilitychange',()=>last=performance.now());
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#status').hidden=false;$('#status').textContent='Graphics interrupted. Reload to re-enter the set.'});
 $('#status').hidden=true;document.documentElement.dataset.ready='true';requestAnimationFrame(frame)

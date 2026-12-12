@@ -1,3 +1,5 @@
+import {furnish,windLeaves} from './dressing.js';
+import {porters} from './porters.js';
 import {desertWind,gust} from './desert-wind.js';
 import {workstation} from './workstation.js';
 import {rearCurtain} from './shadow-curtain.js';
@@ -48,7 +50,7 @@ export function makeSet(scene,{highResolution=false}={}){
  }floor.setAttribute('color',new T.Float32BufferAttribute(colours,3));floor.computeVertexNormals();
  land.vertexColors=true;land.map=land.map.clone();land.map.repeat.set(9,3);land.map.needsUpdate=true;
  let ground=new T.Mesh(floor,land);ground.receiveShadow=true;scene.add(ground);
- [[-5.5,-1.4,1.36,1.47,.91],[-6.38,-.65,.74,.86,.57],[-4.61,-.24,.80,.77,.53],[-5.18,.46,.54,.35,.43],[-6.1,-2.69,1.05,1.11,.75]].forEach((a,i)=>escarpment(scene,...a,i));
+ [[-5.5,-1.4,1.36,1.47,.91],[-6.38,-.65,.74,.86,.57],[-4.88,-.56,.80,.77,.53],[-5.25,.16,.54,.35,.35],[-6.1,-2.69,1.05,1.11,.75]].forEach((a,i)=>escarpment(scene,...a,i));
  for(let k=0;k<85;k++){let xx=rand()*12-6,zz=.16-rand()*3.8;for(let j=0;j<5;j++){let a=rand()*PI*2;part(gLeaf,['#908654','#807947','#74794c'][j%3],xx+Math.cos(a)*.06,.12+rand()*.05,zz+Math.sin(a)*.07,.017,.17,.021,.53*Math.cos(a),a,.57*Math.sin(a))}}
  for(let i=0;i<155;i++){let x=rand()*9-3.3,z=-.45+.42*Math.sin(x*1.35)+(rand()-.5)*.51,r=.026+rand()*.069;orb(['#a89579','#b6a58b','#866e57'][i%3],x,r*.37,z,r,r*.43,r*.64)}
  // Earthen façades have actual reveals and raised plaster trim.
@@ -68,8 +70,8 @@ export function makeSet(scene,{highResolution=false}={}){
  let P=(xx,yy,zz)=>V(x+s*xx,s*yy,z+s*zz);
  beam('#72543b',P(0,0,0),P(.035,.88,.025),.085*s)
  for(let j=0;j<(fruitTree?11:17);j++){let a=j*2.399,b=fruitTree?.43+rand()*.25:.76+rand()*.52,y=fruitTree?.99+rand()*.27:.98+rand()*.13,ex=b*Math.sin(a),ez=b*Math.cos(a);beam('#70553c',P(.03,.47+j*.017,0),P(ex,y,ez),.035*s);
- for(let k=0;k<(fruitTree?47:33);k++){let t=rand()*PI*2,r=Math.sqrt(rand())*(fruitTree?.41:.35),v=P(ex+Math.cos(t)*r,y+(rand()-.4)*(fruitTree?.43:.23),ez+Math.sin(t)*r);part(gLeaf,[green,'#6f8153',olive,'#5b7249'][k%4],v.x,v.y,v.z,s*.027,s*.042,s*.096,rand(),t,.4)}
- if(fruitTree&&j%2===0){let q=P(ex*1.23,y-.20,ez*1.23),r=.089*s;orb('#b44935',q.x,q.y,q.z,r,r*1.07,r);part(gStick,'#8b412d',q.x,q.y+r,q.z,r*.4,r*.52,r*.4)}}
+ for(let k=0;k<(fruitTree?47:33);k++){let t=rand()*PI*2,r=Math.sqrt(rand())*(fruitTree?.41:.35),v=P(ex+Math.cos(t)*r,y+(rand()-.4)*(fruitTree?.43:.23),ez+Math.sin(t)*r);if(k%6===0)beam('#70553c',P(ex,y,ez),v,.009*s);part(gLeaf,[green,'#6f8153',olive,'#5b7249'][k%4],v.x,v.y,v.z,s*.027,s*.042,s*.096,rand(),t,.4)}
+ if(fruitTree&&j%2===0){let q=P(ex*1.23,y-.20,ez*1.23),r=.089*s;beam('#70553c',P(ex,y,ez),q.clone().add(V(0,r,0)),.011*s);orb('#b44935',q.x,q.y,q.z,r,r*1.07,r);part(gStick,'#8b412d',q.x,q.y+r,q.z,r*.4,r*.52,r*.4)}}
  }
  for(let t of [[-3.3,-2.75,.98],[-2.15,-2.81,.94],[-.8,-2.9,.99],[.55,-2.72,.82],[-2.8,-1.62,1.03],[-1.4,-1.38,1.17],[.12,-1.46,.96],[-.52,-.32,.83]])tree(...t);
  // The thorn tree is built separately with compound leaf sprays in regional.js.
@@ -81,7 +83,7 @@ export function makeSet(scene,{highResolution=false}={}){
  
  const walkBehind=rearCurtain(scene,ax,az-1.02,{highResolution});
  const moveCloth=curtain(scene,ax,az-.51);
- const desk=workstation(scene,ax,az);
+ const desk=workstation(scene,ax,az),crew=porters(scene);
  scene.userData.hookPerformers=desk.performers.map(p=>p.rig);
  box('#9c5f49',ax,.139,az+.05,2.96,.011,1.14);
  for(let j=0;j<31;j++)box(j%3?'#673f34':'#c4a572',ax,.147,az-.48+j*.033,2.94,.006,.008);
@@ -91,12 +93,17 @@ export function makeSet(scene,{highResolution=false}={}){
  sheet(ft,2.37,1.36,folder,0,.015,0,true);
  let notice=group('Account notice',2.97,.05,3.82);let nt=surface(512,256,(p,w,h)=>{paper(p,w,h,'#d7c6a4');line(p,'ACCOUNT ACCESS',26,92,49);line(p,'Closed',26,183,69,red,true)});sheet(nt,2.39,1.23,notice,0,.615,0);
  regional(scene,{box,orb,beam,part,gLeaf,group,surface,sheet,paper,line});
+ const ambient=furnish(scene,desk.group,{box,orb,beam,part,rand}),clock={value:new T.Vector2()};
  // Flush static batches once so camera and prop updates stay inexpensive.
- for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;scene.add(o)}
- let hemi=new T.HemisphereLight('#fff3dc','#b69673',1.40);scene.add(hemi);
- let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.setScalar(highResolution?4096:2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.009;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
+ for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;if(g===gLeaf)windLeaves(o,clock);scene.add(o)}
+ let hemi=new T.HemisphereLight('#e6f0ff','#bd8b69',1.36);scene.add(hemi);
+ let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.setScalar(highResolution?4096:2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.004;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
  return function update(t,performerTime=t,weatherTime=performerTime){let s=actionAt(t);
- desk.tick(performerTime);walkBehind(weatherTime);sand(weatherTime);moveCloth(weatherTime,gust(weatherTime));
+ desk.tick(performerTime,weatherTime);
+ ambient(weatherTime);
+ clock.value.set(weatherTime,gust(weatherTime-.33));
+ crew(weatherTime,t<16.8&&!scene.userData.exhibitStage&&!scene.userData.quietLane);
+ walkBehind(weatherTime);sand(weatherTime);moveCloth(weatherTime,gust(weatherTime-.17));
  exhibits(t,s.cards);
  notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
  }

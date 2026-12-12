@@ -1,3 +1,4 @@
+import {handoff} from './paper.js';
 import * as T from '../vendor/three.module.min.js';
 import {sitter,material} from './workshop.js';
 import {deskBeat} from './desk-action.js';
@@ -23,29 +24,14 @@ export function workstation(scene,x,z){
  ctx.fillStyle='#203833';ctx.fillRect(0,0,400,244);ctx.fillStyle='#ede4cc';ctx.font='bold 23px sans-serif';ctx.fillText('Session notes',20,40);
  ctx.font='20px monospace';ctx.fillStyle='#b3cdb6';ctx.fillText('check(notes)'.slice(0,count),20,100);ctx.fillStyle=status?'#ecd098':'#92a49a';ctx.fillText(status?'Review complete':'Editing',20,172);tex.needsUpdate=true}}
  const draw=display();
- const page=box(group,'Handoff sheet','#eee1c3',.21,.006,.25,0,0,0); // pose follows the gripping hand
- for(let i=0;i<5;i++)box(page,'Pencil mark','#91836a',.11-.009*(i%3),.001,.003,-.009,.0036,i*.026-.055);
+ const turnPage=handoff(group);
  box(group,'Notebook','#907356',.245,.023,.185,.30,top+.014,-.25);
  box(group,'Notebook sheets','#d7c9a8',.23,.009,.177,.30,top+.031,-.25);
  // The shadow camera includes only the people and objects that physically belong at the desk.
  group.traverse(o=>{if(o.isMesh)o.layers.enable(6)});
- // Pick the support finger from the actual posed skin. Keeping the same vertex
- // on the paper avoids a slipping or hovering prop during the lift.
- const skin=reader.rig.root.getObjectByName('skin'),attrs=skin.geometry.attributes;
- const tip=new T.Vector3(),grip=new T.Vector3(),rest=new T.Vector3();
- let contact=-1,lowest=Infinity;group.updateWorldMatrix(true,false);group.updateMatrixWorld(true);skin.skeleton.update();
- for(let i=0;i<attrs.position.count;i++){
-   let weight=0;for(let k=0;k<4;k++)if(attrs.skinIndex.array[i*4+k]===4)weight+=attrs.skinWeight.array[i*4+k];
-   if(weight<.7)continue;skin.getVertexPosition(i,rest).applyMatrix4(skin.matrixWorld);
-   if(rest.y<lowest){lowest=rest.y;contact=i}
- }
- function tick(t){
+ function tick(t,weather=t){
   const b=deskBeat(t);editor(t);reader(t);draw(b);returnKey.position.y=.020-.003*b.enter;
-  group.updateWorldMatrix(true,false);group.updateMatrixWorld(true);
-  skin.skeleton.update();skin.getVertexPosition(contact,tip).applyMatrix4(skin.matrixWorld);group.worldToLocal(tip);
-  page.rotation.order='YXZ';page.rotation.set(-b.lift*1.03,.05+b.lift*.10,0);
-  grip.set(.061,.003,-.119).applyQuaternion(page.quaternion);
-  page.position.copy(tip).sub(grip);page.position.y=Math.max(page.position.y,top+.003+Math.abs(Math.sin(page.rotation.x))*.125);
+  turnPage(b,weather);
  }
- return {group,tick,performers:[editor,reader]}
+  return {group,tick,performers:[editor,reader]}
 }

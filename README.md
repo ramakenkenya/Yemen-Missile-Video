@@ -3,6 +3,12 @@ A browser film set by Rama Ken. An illustrated northern Yemen landscape unfolds 
 
 ![The illustrated report spread with orchard, miniature room and earthen towers](docs/set-preview.jpg)
 
+## Camera studies
+
+[Review the eight live cameras](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/) · [Inspect the reader’s grip](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/?shot=reader&t=2.25) · [Read the production notes](./docs/world-update.md)
+
+Switch between landscape and portrait, step by 1/24 second, copy a link to a paused frame, or export a 4K still. The live pages share the revised 3D scene. Previously rendered videos retain their original pictures.
+
 ## Full film
      
 [Play the complete 86.5-second sequence](./film/?play=1). Jump to any of ten scenes, scrub by time, enable original foley, or read the transcript. The opening uses the same globe descent, miniature room and report reveal as the standalone intro. The full cut leaves the voice track open for Rama.

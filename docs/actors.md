@@ -2,7 +2,7 @@
 
 [Walk to the shared desk](../walk.html?detail=workspace) or [watch the sequence](../film/). These are fictional performers in an editorial reconstruction. Their faces, wardrobe and gestures do not identify anyone described in the story.
 
-The film, opening shot and walk all instantiate the same two actors. Each has a separate anatomical surface, eyes, eyebrows, hair, garment and shoes. The seated poses are baked from skin weights. At run time, an articulated spine and neck support the gaze. Each shoulder, elbow and wrist follows a hand target. Three additional shape changes animate eyelid closure and alternating groups of fingers. Motion is driven by the shot clock and is reproducible when scrubbing. The walk has its own continuously advancing performance clock.
+The camera studies, film, opening shot and walk all instantiate the same two actors. Each has a separate anatomical surface, eyes, eyebrows, hair, garment and shoes. The seated poses are baked from skin weights. At run time, an articulated spine and neck support the gaze. Each shoulder, elbow and wrist follows a hand target. Three additional shape changes animate eyelid closure and alternating groups of fingers. Motion is driven by the shot clock and is reproducible when scrubbing. The walk has its own continuously advancing performance clock.
 
 ## Asset sources
 
@@ -20,7 +20,7 @@ Run `python tools/build-cast.py INPUT_DIRECTORY assets/cast` with NumPy, SciPy a
 
 [Stand behind the linen](../walk.html?detail=curtain) to see two seated profiles. One types, pauses and presses Return. The other picks up a sheet, indicates it and lowers it. [Move to the open side](../walk.html?detail=workspace) to see the keyboard, screen response, chairs and page. These gestures are illustrative. The editor text is fictional.
 
-Both views use the same clock and poses. The paper follows a contact vertex on the reviewer's hand. A second camera renders both performers and their furniture into a monochrome texture, with softer contrast for objects farther from the linen. The cloth diffuses this texture through folds and weave. No room colour or face texture passes through it.
+Both views use the same clock and poses. The page and both wrists share a pose. A sculpted thumb and finger gap grips each long edge. The loose top of the page bends and responds to the breeze. The editor glances up, nods and waits for a response before resuming work. [Check the grip at 2.25 seconds](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/?shot=reader&t=2.25). A second camera renders both performers and their furniture into a monochrome texture, with softer contrast for objects farther from the linen. The cloth diffuses this texture through folds and weave. No room colour or face texture passes through it.
 
 ## Wardrobe in the reconstruction
 

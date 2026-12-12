@@ -22,10 +22,10 @@ function start(){
  function pose(){let v=viewAt(t),target=new T.Vector3(...v.a),pos=new T.Vector3(...v.p);
  // Preserve selected subjects and page edges when filming a narrow frame.
  let ar=camera.aspect,factor=clamp((1.65/ar)**.96,1,4.1);
- camera.position.copy(target).add(pos.sub(target).multiplyScalar(factor));camera.fov=v.f;camera.updateProjectionMatrix();orbit.target.copy(target);orbit.update()}
+ camera.position.copy(target).add(pos.sub(target).multiplyScalar(factor));camera.near=.045+1.64*factor*(1-T.MathUtils.smoothstep(t,2.60,3.25));camera.fov=v.f;camera.updateProjectionMatrix();orbit.target.copy(target);orbit.update()}
  function draw(){renderer.render(scene,camera);dirty=false}
  function seek(v){playing=false;free=false;t=clamp(v,0,duration);update(t);pose();ui();dirty=true}
- function explore(){if(!free)exploreTime=t;playing=false;free=true;ui();dirty=true}
+ function explore(){if(!free)exploreTime=t;camera.near=.045;camera.updateProjectionMatrix();playing=false;free=true;ui();dirty=true}
  function play(){if(playing){playing=false;ui();return}
  if(t>=duration)t=0;free=false;playing=true;last=performance.now();update(t);pose();ui();dirty=true}
  $('#play').onclick=play;$('#explore').onclick=explore;orbit.addEventListener('start',explore);orbit.addEventListener('change',()=>dirty=true);

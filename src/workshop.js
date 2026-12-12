@@ -28,11 +28,20 @@ export function curtain(scene,x,z){
  for(let i=0;i<pos.count;i++){let u=uv.getX(i),v=uv.getY(i),t=1-v,pinch=sin(t*PI)**2,spread=.86-.5*pinch+.12*t,wave=cos(u*PI*11+.9*t+.45*sin(PI*t));
  const px=x+side*(1.65-spread*u+.036*wave*t),py=1.79-t*(1.49+.045*wave+.034*sin(u*PI)),pz=z+.086*wave+.18*sin(t*PI)*u+.065*cos(PI*t);
  pos.setXYZ(i,px,py,pz);rest.push(pz);uv.setXY(i,u*2,t*4)}
- g.computeVertexNormals();let o=mesh(scene,g,cloth);o.name='Gathered woven curtain';panels.push({g,rest});
+ g.computeVertexNormals();let o=mesh(scene,g,cloth);o.name='Gathered woven curtain';panels.push({g,rest,side,base:pos.clone()});
  for(let j=0;j<7;j++){let ring=mesh(scene,new T.TorusGeometry(.041,.009,8,16),brass,x+side*(1.65-.86*j/6),1.81,z);ring.rotation.y=PI/2}
  let yy=1.79-1.49*.53;curve(scene,border,[V(x+side*1.69,yy+.02,z+.09),V(x+side*1.46,yy-.035,z+.20),V(x+side*1.28,yy,z+.15)],.018);
  curve(scene,border,[V(x+side*1.32,yy,z+.15),V(x+side*1.30,yy-.11,z+.20),V(x+side*1.33,yy-.19,z+.19)],.011);ell(scene,border,x+side*1.33,yy-.215,z+.19,.026,.052,.026)}
- return (t,gust)=>{for(let {g,rest} of panels){let p=g.attributes.position;for(let i=0;i<p.count;i++){let v=1-Math.floor(i/55)/32;p.setZ(i,rest[i]+(.009+.038*gust)*sin(t*1.15+i%55*.04+v*4)*(1-v)**2)}p.needsUpdate=true}}
+ return (t,gust)=>{for(let {g,rest,side,base} of panels){
+  const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const u=(i%55)/54,drop=Math.floor(i/55)/32,free=drop**2*(.38+.62*u);
+    const wave=t*2.15-side*.6-3.3*drop+u*2.1;
+    const push=(.018+.085*gust)*free;
+    p.setXYZ(i,base.getX(i)+push*(.41+.38*sin(wave)),base.getY(i)+push*.19*(1+sin(wave-.9)),rest[i]+push*(sin(wave)+.23*sin(2.3*wave)));
+  }
+  p.needsUpdate=true;g.computeVertexNormals()
+ }}
 }
 // Chairs are set dressing. The performers use fitted, skinned anatomical meshes.
 export function sitter(parent,x,z,dir){

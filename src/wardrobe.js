@@ -20,20 +20,20 @@ function panel(parent,name,mat,n,m,point,offset){
  const o=new T.Mesh(g,mat);o.name=name;o.castShadow=true;o.receiveShadow=true;parent.add(o);return o
 }
 const curve=(pts)=>new T.CatmullRomCurve3(pts.map(a=>V(...a)),false,'centripetal');
-export function dressCrew({id,base,head,chest,neck}){
+export function dressCrew({id,base,head,chest,neck,porter}){
  const zero=V(0,0,0),pivot=new T.Vector3(...neck),spine=V(0,.4,0),cloth=linen(id?'#cdbdaa':'#d9cdb8');
  // One continuous surface over both knees. Front panels fall to the shins;
  // the rear hem gathers at seat height, clear of the chair back and legs.
  const levels=[[.012,.226,.424,.158],[.17,.222,.432,.167],[.291,.221,.446,.16],[.31,.213,.447,-.082],[.345,.219,.446,-.098],[.396,.219,.443,-.100],[.444,.209,.405,-.036],[.469,.196,.300,-.083],[.49,.173,.16,-.098],[.53,.161,.126,-.105]];
  const round=x=>Math.sign(x)*Math.pow(Math.abs(x),.61);
- panel(base,'Seated thobe · lap and hem',cloth,80,levels.length-1,(u,v)=>{
+ if(!porter)panel(base,'Seated thobe · lap and hem',cloth,80,levels.length-1,(u,v)=>{
   let j=Math.round(v*(levels.length-1)),[y,w,front,back]=levels[j],a=tau*u,cs=cos(a),ss=sin(a),drape=.006*sin(11*a+.4*j)+.003*cos(17*a-.2*j);
   let lift=(.004*sin(3*a)+.002*cos(7*a))*(1-v)**3;
   return V((w+drape)*round(ss),y+lift+.004*sin(6*a)*(1-v),(front+back)/2+((front-back)/2+drape)*round(cs))
  },zero);
- if(id===0){
+ if(porter?id===1:id===0){
   // Sumada with an asymmetric overlap, loose folded crown and free end at the nape.
-  const warp=linen('#c0a78c',true),cap=linen('#c4ab91');
+  const warp=linen(porter?'#778686':'#c0a78c',true),cap=linen(porter?'#7b8987':'#c4ab91');
   panel(head,'Sumada · soft crown',cap,64,16,(u,v)=>{
    let a=u*tau,b=v*Math.PI/2,r=cos(b)*(1+.021*cos(5*a));return V(.097*r*sin(a),1.136+.079*sin(b)+.008*r*cos(a),.043+.118*r*cos(a))
   },pivot);
@@ -45,7 +45,7 @@ export function dressCrew({id,base,head,chest,neck}){
   panel(head,'Sumada · tucked end',warp,12,24,(u,v)=>{let p=path.getPoint(v);p.x+=(u-.5)*(.047+.018*v);p.z+=.005*sin(u*tau*1.8+v);return p},pivot);
  }else{
   // A shawl passes over one shoulder. Each end hangs under gravity, with a woven selvedge.
-  const shawl=linen('#795e4e',true);
+  const shawl=linen(porter?'#544435':'#795e4e',true);
   const path=curve([[.105,.548,.157],[.108,.678,.163],[.131,.804,.146],[.147,.903,.090],[.147,.947,.021],[.147,.926,-.065],[.131,.840,-.120],[.108,.720,-.133],[.107,.589,-.143]]);
   const surface=(u,v)=>{const p=path.getPoint(v),t=path.getTangent(v),w=(u-.5)*(.116+.02*sin(Math.PI*v)),fold=.008*cos(u*tau*2+.7*sin(v*tau));p.x+=w;p.y+=-t.z*fold-Math.abs(w)*.19;p.z+=t.y*fold;return p};
   panel(chest,'Shoulder shawl · two hanging ends',shawl,18,48,surface,spine);

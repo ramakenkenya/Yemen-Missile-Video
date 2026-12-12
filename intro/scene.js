@@ -1,3 +1,4 @@
+import {glide,openingKeys} from '../src/lens.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeSet} from '../src/set.js';
 import {assertUHD, UHD_WIDTH} from '../src/capture.js';
@@ -26,19 +27,12 @@ export async function makeIntro(canvas,{extend,captions=true}={}){
  rect(credit,6.1,3.43,3.65,.052,2.48,-Math.PI/2);
  const shadows=c.createLinearGradient(0,490,0,720);shadows.addColorStop(0,'rgba(18,25,22,0)');shadows.addColorStop(1,'rgba(18,25,22,.85)');
  function direction(t){
- const keys=[
- [2.10,[-3.63,2.60,-2.28],[-3.85,.99,1.0],42],
- [3.08,[-3.78,1.34,-1.08],[-3.90,.94,1.0],53],
- [5.85,[-3.91,1.31,-1.05],[-3.88,.94,1.0],52],
- [6.46,[-3.92,1.34,-1.07],[-3.88,.96,1.0],52],
- [7.63,[-2.66,5.45,.24],[-3.30,.74,1.10],45],
- [9.08,[1.00,8.68,13.1],[.06,.30,.20],38],
- [10.50,[1.05,8.78,13.28],[.1,.30,.18],38]];
- let i=0;while(i<keys.length-2&&t>keys[i+1][0])i++;let [a,b]=keys.slice(i,i+2),k=ramp(t,a[0],b[0]);return [V(a[1]).lerp(V(b[1]),k),V(a[2]).lerp(V(b[2]),k),mix(a[3],b[3],k)]}
- function desk(t){
+ const pose=glide(openingKeys,t);
+ return [V(pose.slice(0,3)),V(pose.slice(3,6)),pose[6]]}
+  function desk(t){
  // See only the shared desk performance through the linen. Rise above the set for the report reveal.
  const q=Math.max(0,t-2.12);update(Math.max(0,q*.86-.48),q,t);
- let [p,a,f]=direction(t);cam.position.copy(p);cam.lookAt(a);cam.fov=f;cam.updateProjectionMatrix();r.render(set,cam);c.drawImage(rc,0,0,ww,hh)
+ let [p,a,f]=direction(t);cam.near=.025+1.67*(1-ramp(t,6.45,7.5));cam.position.copy(p);cam.lookAt(a);cam.fov=f;cam.updateProjectionMatrix();r.render(set,cam);c.drawImage(rc,0,0,ww,hh)
  }
  function atlas(t){
  let k=ramp(t,0,2.83);patchM.opacity=ramp(t,1.48,1.92);globeCam.position.copy(cart(mix(31,46.4,k),mix(21.9,16.0,k),1+Math.exp(mix(Math.log(2.73),Math.log(.172),k))));globeCam.lookAt(0,0,0);globeCam.updateProjectionMatrix();r.render(geo,globeCam);c.drawImage(rc,0,0,ww,hh);

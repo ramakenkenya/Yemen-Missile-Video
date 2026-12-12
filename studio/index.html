@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#121715" />
+    <title>Yemen · Camera studies | Rama Ken</title>
+    <link href="./studio.css" rel="stylesheet" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="../"
+        ><svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true">
+          <path
+            d="M2 3L16 6v18L2 21zM18 6l14-3v18l-14 3zM6 0l11 3 11-3"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          /></svg
+        >Rama Ken <span>Field edition</span></a
+      >
+      <div class="links">
+        <a href="../walk.html?detail=workspace">Free walk ↗</a><a href="../intro/">Opening ↗</a>
+      </div>
+    </header>
+    <main>
+      <aside>
+        <p class="label">Yemen &nbsp; / &nbsp; 3D world</p>
+        <h1>Camera studies</h1>
+        <nav id="marks" aria-label="Choose a camera"></nav>
+      </aside>
+      <section aria-label="Shot review">
+        <div class="bar">
+          <div class="modes" aria-label="Framing">
+            <button id="wide">16:9 <span>Landscape</span></button
+            ><button id="tall">9:16 <span>Portrait</span></button>
+          </div>
+          <button id="copy">Copy frame link</button>
+        </div>
+        <div id="monitor">
+          <canvas id="picture" aria-label="Animated 3D scene"></canvas>
+          <p id="status" role="status">Preparing the set…</p>
+        </div>
+        <div class="transport">
+          <button id="play" aria-label="Play" title="Play or pause (space)">▶</button>
+          <button id="prev" aria-label="Previous frame" title="Previous frame (left arrow)">−1</button>
+          <button id="next" aria-label="Next frame" title="Next frame (right arrow)">+1</button>
+          <input
+            type="range"
+            min="0"
+            max="14.4"
+            step="any"
+            value="0"
+            id="seek"
+            aria-label="Time in seconds"
+          />
+          <output id="time" for="seek"></output>
+        </div>
+        <div class="notes">
+          <div>
+            <h2 id="shot"></h2>
+            <p id="note"></p>
+          </div>
+          <div class="tools">
+            <button id="focus" aria-pressed="true">Focus pull</button><button id="wind">Wind sound off</button
+            ><button id="still">Save 4K PNG</button>
+          </div>
+        </div>
+        <p id="result" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <footer>
+      Illustrated reconstruction &nbsp; · &nbsp; Fictional performers<span>Frame step &nbsp; 1/24 s</span>
+    </footer>
+    <script type="module" src="./studio.js"></script>
+  </body>
+</html>

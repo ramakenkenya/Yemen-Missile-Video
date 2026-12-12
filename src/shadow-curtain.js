@@ -1,10 +1,11 @@
+import {gust} from './desert-wind.js';
 // A closed, backlit linen drop on the rear of the desk set. Only diffuse light and
 // the shadow of the shared desk performance reach the exterior surface. No scene colour is sampled.
 import * as T from '../vendor/three.module.min.js';
 const vert=`
- varying vec2 st; varying float fold;uniform float time;
+ varying vec2 st; varying float fold;uniform float time,wind;
  void main(){st=uv;float k=uv.x*74.+.55*sin(uv.y*5.+uv.x*15.)+.23*sin(time*1.1+uv.x*8.)*(1.-uv.y);
- fold=sin(k)+.27*sin(2.*k+.6);vec3 p=position;p.z+=fold*(.016+.008*(1.-uv.y));p.y+=.004*cos(k)*(1.-uv.y);
+ fold=sin(k)+.27*sin(2.*k+.6);vec3 p=position;p.z+=fold*(.016+.008*(1.-uv.y));p.y+=.004*cos(k)*(1.-uv.y);p.z+=wind*.044*sin(time*2.15+uv.x*2.1+uv.y*3.3)*pow(1.-uv.y,2.);
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
 `;
 const frag=`
@@ -49,7 +50,7 @@ export function rearCurtain(scene,x,z,{highResolution=false}={}){
  #include <skinning_vertex>
  vec4 p=modelViewMatrix*vec4(transformed,1.);depth=-p.z;gl_Position=projectionMatrix*p;}
  `,fragmentShader:'varying float depth;void main(){float v=clamp(.91-(depth-3.)*.18,.63,1.);gl_FragColor=vec4(v,v,v,1.);}'});
- const black=new T.Color(0),uniforms={time:{value:0},stage:{value:target.texture},texel:{value:new T.Vector2(1/640,1/336)}};
+ const black=new T.Color(0),uniforms={wind:{value:0},time:{value:0},stage:{value:target.texture},texel:{value:new T.Vector2(1/640,1/336)}};
  let busy=false,dirty=true;
  const prev=scene.onBeforeRender;
  scene.onBeforeRender=function(renderer,...args){
@@ -66,5 +67,5 @@ export function rearCurtain(scene,x,z,{highResolution=false}={}){
  prop(new T.CylinderGeometry(.021,.021,3.56,16),0,.933,0).rotation.z=Math.PI/2;
  for(const side of [-1,1])prop(new T.SphereGeometry(.039,12,10),side*1.79,.933,0);
  for(let j=0;j<17;j++)prop(new T.TorusGeometry(.033,.007,8,16),-1.64+j*.205,.908,0).rotation.y=Math.PI*.4;
- const tick=time=>{uniforms.time.value=time;dirty=true};tick(0);return tick
+ const tick=time=>{uniforms.wind.value=gust(time-.07);uniforms.time.value=time;dirty=true};tick(0);return tick
 }
