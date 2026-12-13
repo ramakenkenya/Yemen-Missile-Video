@@ -4,7 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#121715" />
-    <title>Yemen · Camera studies | Rama Ken</title>
+    <link rel="icon" href="data:," />
+    <title>Yemen · The Last Key | Rama Ken</title>
     <link href="./studio.css" rel="stylesheet" />
   </head>
   <body>
@@ -35,10 +36,14 @@
             <button id="wide">16:9 <span>Landscape</span></button
             ><button id="tall">9:16 <span>Portrait</span></button>
           </div>
-          <button id="copy">Copy frame link</button>
+          <div class="modes">
+            <select id="light" aria-label="Lighting"></select
+            ><button id="copy">Copy frame link</button>
+          </div>
         </div>
         <div id="monitor">
           <canvas id="picture" aria-label="Animated 3D scene"></canvas>
+          <button id="start" hidden>▶ &nbsp; Play with sound</button>
           <p id="status" role="status">Preparing the set…</p>
         </div>
         <div class="transport">
@@ -62,6 +67,7 @@
             <p id="note"></p>
           </div>
           <div class="tools">
+            <button id="listen" hidden>Score on</button>
             <button id="focus" aria-pressed="true">Focus pull</button><button id="wind">Wind sound off</button
             ><button id="still">Save 4K PNG</button>
           </div>
@@ -72,6 +78,7 @@
     <footer>
       Illustrated reconstruction &nbsp; · &nbsp; Fictional performers<span>Frame step &nbsp; 1/24 s</span>
     </footer>
+    <audio id="score" src="../assets/audio/last-key.wav" preload="none"></audio>
     <script type="module" src="./studio.js"></script>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import {canopy} from './light.js';
 import {gust} from './desert-wind.js';
 // A closed, backlit linen drop on the rear of the desk set. Only diffuse light and
 // the shadow of the shared desk performance reach the exterior surface. No scene colour is sampled.
@@ -9,7 +10,7 @@ const vert=`
  gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}
 `;
 const frag=`
- varying vec2 st;varying float fold;uniform sampler2D stage;uniform vec2 texel;uniform float time;
+ varying vec2 st;varying float fold;uniform vec3 daylight;uniform sampler2D branches;uniform sampler2D stage;uniform vec2 texel;uniform float time;
  float ink(vec2 uv){return texture2D(stage,uv).r;}
  void main(){float u=st.x,v=st.y;vec2 uv=st+vec2(fold*.0006,0.);vec2 d=texel*2.7;
  float mask=.24*ink(uv);
@@ -28,6 +29,12 @@ const frag=`
  linen*=1.-.065*(1.-smoothstep(.001,.003,abs(v-.037)));
  linen*=1.-.09*(1.-smoothstep(.001,.004,abs(v-.96)));
  linen*=1.-.065*(1.-smoothstep(.002,.006,abs(u-.57)));
+ float band=.50-.41*cos(time*.62);
+ vec2 leafUV=vec2(st.x*1.5-.45*band,st.y+.075*sin(5.*st.x+time*1.4));
+ leafUV+=.028*daylight.z*vec2(sin(st.y*18.+time*3.),cos(st.x*25.-time*2.));
+ float tree=1.-texture2D(branches,leafUV,1.65).r;
+ float sweep=exp(-9.*pow(abs(st.x-band+.24*(st.y-.5)),2.));
+ linen*=daylight.x*(1.-daylight.y*sweep*(.34+.66*tree)*vec3(1.,.91,.78));
  vec3 shade=vec3(.068,.039,.028)*(.93+.05*fold);linen=mix(linen,shade,mask*.92);
  gl_FragColor=vec4(linen,1.);
  #include <tonemapping_fragment>
@@ -50,11 +57,13 @@ export function rearCurtain(scene,x,z,{highResolution=false}={}){
  #include <skinning_vertex>
  vec4 p=modelViewMatrix*vec4(transformed,1.);depth=-p.z;gl_Position=projectionMatrix*p;}
  `,fragmentShader:'varying float depth;void main(){float v=clamp(.91-(depth-3.)*.18,.63,1.);gl_FragColor=vec4(v,v,v,1.);}'});
- const black=new T.Color(0),uniforms={wind:{value:0},time:{value:0},stage:{value:target.texture},texel:{value:new T.Vector2(1/640,1/336)}};
+ const black=new T.Color(0),uniforms={branches:{value:canopy()},daylight:{value:new T.Vector3(1,.65,.5)},wind:{value:0},time:{value:0},stage:{value:target.texture},texel:{value:new T.Vector2(1/640,1/336)}};
  let busy=false,dirty=true;
  const prev=scene.onBeforeRender;
  scene.onBeforeRender=function(renderer,...args){
- if(!busy&&dirty){busy=true;
+ // Inside the desk the back face ignores silhouettes, so skip the extra render.
+ const view=args[1];
+ if(!busy&&dirty&&(!view||view.position.z<z+.15)){busy=true;
  const old=renderer.getRenderTarget(),bg=scene.background,ov=scene.overrideMaterial,sh=renderer.shadowMap.enabled,xr=renderer.xr.enabled;
  try{renderer.xr.enabled=false;renderer.shadowMap.enabled=false;scene.background=black;scene.overrideMaterial=ink;
  renderer.setRenderTarget(target);renderer.clear();renderer.render(scene,camera);dirty=false}

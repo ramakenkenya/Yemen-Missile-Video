@@ -1,6 +1,7 @@
 import { glide, ease5 } from '../src/lens.js';
 import { route } from '../src/porters.js';
 export const marks = {
+  key: ['The Last Key', '12 seconds · Watch the page catch the light. Listen for the final keystroke.'],
   desk: ['The exchange', 'The reader lifts the page. The editor pauses, looks up and nods.'],
   reader: [
     'Paper & hands',
@@ -23,6 +24,24 @@ export function framing(id, time, portrait) {
   const rack = ease5((q - 2.12) / 1.24) - ease5((q - 4.64) / 1.5);
   const view = (pos, aim, fov, focus = aim, blur = 3.2) => ({ pos, aim, fov, focus, blur });
   switch (id) {
+    case 'key': {
+      const at = time - 2;
+      if (time < 2) {
+        const j = ease5(time / 2);
+        return view(
+          [-3.82 - 0.16 * j, 1.15 - 0.09 * j, portrait ? -2.92 + 0.39 * j : -1.0 + 0.16 * j],
+          [-3.88, portrait ? 1.55 : 1.02, 1],
+          portrait ? 69 : 43,
+          [-3.88, 1.04, 1],
+          0.75,
+        );
+      }
+      if (time < 2.83) return framing('desk', at, portrait);
+      if (time < 4.25) return framing('reader', at, portrait);
+      if (time < 5.58) return framing('editor', at, portrait);
+      if (time < 6) return framing('reader', at, portrait);
+      return framing('reveal', 2.8 + 7.2 * Math.min(1, (time - 6) / 3.38), portrait);
+    }
     case 'desk':
       return portrait
         ? view(
@@ -81,8 +100,8 @@ export function framing(id, time, portrait) {
       );
     case 'towers':
       return view(
-        [1.62 + 0.91 * k, 1.48 + 0.25 * k, 0.12],
-        [3.58, 1.41, -2.43],
+        [1.37 + 0.91 * k, 1.4 + 0.3 * k, 0.58],
+        [3.58, 1.53, -2.43],
         portrait ? 58 : 51,
         undefined,
         1.2,

@@ -1,4 +1,5 @@
 import {saveWalkFrame} from './capture.js';
+import {lightMenu} from './light.js';
 import {windListen} from './wind-listen.js';
 import * as T from '../vendor/three.module.min.js';
 import {makeSet} from './set.js';
@@ -8,7 +9,17 @@ try{
 const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.04;
 const sc=new T.Scene();sc.fog=new T.FogExp2('#a09a86',.018);const tick=makeSet(sc),cam=new T.PerspectiveCamera(52,1,.035,120);
 let exhibitTime=17,state={...stops[0]},keys=new Set(),touchKeys=new Map(),look=null,last=performance.now(),t=0,dirty=true,lastAnim=-1;
-const syncWind=windListen($('#wind'),()=>t);
+lightMenu($('#light'),sc,new URLSearchParams(location.search));
+$('#light').onchange=()=>{
+ sc.userData.light=$('#light').value;
+ const url=new URL(location.href);url.searchParams.set('light',sc.userData.light);history.replaceState(null,'',url);
+ lastAnim=-1;dirty=true
+};
+const syncWind=windListen($('#wind'),()=>t,()=>true,()=>{
+ const proximity=(x,z,r)=>1-T.MathUtils.smoothstep(Math.hypot(state.x-x,state.z-z),.5,r);
+ return {near:proximity(-3.9,2,4),leaf:proximity(-1,-1.5,4),linen:proximity(-3.9,1,3.2),
+   pan:T.MathUtils.clamp(((-4.5-state.x)*Math.cos(state.yaw)-(2-state.z)*Math.sin(state.yaw))*.48,-.8,.8)};
+});
 stops.forEach((s,i)=>$('#stops').add(new Option(s.name,i)));
 function reset(){exhibitTime=17;state={...stops[+$('#stops').value]};dirty=true;keys.clear();touchKeys.clear();
  $('#credit').textContent=state.note||'NORTHERN YEMEN  /  ILLUSTRATED SET';

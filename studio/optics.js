@@ -58,10 +58,10 @@ export function optics(renderer) {
   screen.frustumCulled = false;
   pass.add(screen);
   const dims = new T.Vector2();
-  return function draw(scene, camera, distance, blur) {
+  return function draw(scene, camera, distance, blur, economy=false) {
     renderer.getDrawingBufferSize(dims);
     const [w, h] = dims.toArray();
-    target.samples = Math.max(w, h) > 2000 ? 0 : 2;
+    target.samples = economy || Math.max(w, h) > 2000 ? 0 : 2;
     target.setSize(w, h);
     uniforms.clip.value.set(camera.near, camera.far);
     uniforms.px.value.set(1 / w, 1 / h);

@@ -1,3 +1,4 @@
+import {gust} from './desert-wind.js';
 import {handoff} from './paper.js';
 import * as T from '../vendor/three.module.min.js';
 import {sitter,material} from './workshop.js';
@@ -10,6 +11,11 @@ export function workstation(scene,x,z){
  const top=.6725;
  box(group,'Solid desk top','#916a48',1.60,.060,.91,0,top-.030,0);
  for(const a of [-1,1])for(const b of [-1,1])box(group,'Table leg','#785b45',.055,.48,.055,a*.68,.38,b*.386);
+ // Scuffed lip and thin end grain across the apron.
+ for(const s of [-1,1]){
+  box(group,'Worn table lip','#b3895c',1.595,.006,.005,0,top-.006,.455*s);
+  for(let i=0;i<17;i++)box(group,'Worn edge','#d2a978',.009+.035*Math.sin(i*11)**2,.002,.002,.73*Math.sin(i*28),top-.006,.458*s);
+ }
  const editor=sitter(group,-1.10,0,1),reader=sitter(group,1.10,0,-1);
  // Display is at an angle to the audience, facing its operator. Both silhouettes
  // retain negative space between the nose, hands, display and the other person.
@@ -30,7 +36,10 @@ export function workstation(scene,x,z){
  // The shadow camera includes only the people and objects that physically belong at the desk.
  group.traverse(o=>{if(o.isMesh)o.layers.enable(6)});
  function tick(t,weather=t){
-  const b=deskBeat(t);editor(t);reader(t);draw(b);returnKey.position.y=.020-.003*b.enter;
+  const b=deskBeat(t);
+  // The same correction drives the reader's palms and page transform.
+  b.point+=.26*b.lift*Math.max(0,gust(weather-.61)-.38);
+  editor(t,b,weather);reader(t,b,weather);draw(b);returnKey.position.y=.020-.003*b.enter;
   turnPage(b,weather);
  }
   return {group,tick,performers:[editor,reader]}

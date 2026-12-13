@@ -191,7 +191,7 @@ function worker(group, id) {
       { x, yaw, z, look } = route(step, id);
     root.position.set(x, 0.279 - 0.012 * cos(cycle * 2), z + 0.023 * sin(cycle));
     root.rotation.y = yaw;
-    carry(t + id * 2.06, cycle, look);
+    carry(t + id * 2.06, cycle, look, t);
     for (let { side, upper, lower, boot, knee, shadow } of legs) {
       const foot = footAt(step, side, id);
       shadow.position.set(foot.x, 0.021, foot.z);

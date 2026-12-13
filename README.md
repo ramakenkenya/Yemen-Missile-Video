@@ -3,6 +3,12 @@ A browser film set by Rama Ken. An illustrated northern Yemen landscape unfolds 
 
 ![The illustrated report spread with orchard, miniature room and earthen towers](docs/set-preview.jpg)
 
+## The Last Key · December 13
+
+[Play the new 12-second 3D cut](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/?shot=key) · [Portrait](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/?shot=key&format=portrait) · [Lighting and sound notes](docs/last-key.md)
+
+Use **Play with sound** for the original stereo score. The camera studio and free walk now offer morning, cloud, dust, dusk, night and interior light. The eight individual camera studies remain available alongside the new cut.
+
 ## Camera studies
 
 [Review the eight live cameras](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/) · [Inspect the reader’s grip](https://ramakenkenya.github.io/Yemen-Missile-Video/studio/?shot=reader&t=2.25) · [Read the production notes](./docs/world-update.md)

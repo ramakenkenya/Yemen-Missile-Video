@@ -1,6 +1,7 @@
 // All distances in the seated rig's bind space. The sheet runs from the wrists
 // toward the fingertips. Its two long edges stay inside the thumb/index gap.
 import * as T from '../vendor/three.module.min.js';
+import { fibres } from './fibre.js';
 import { gust } from './desert-wind.js';
 export const grip = { halfWidth: 0.105, depth: 0.154, pad: 0.027, wrist: 0.712 };
 export const pitch = (b) => -1.08 * b.lift - 0.042 * b.point;
@@ -35,6 +36,7 @@ export function handoff(group) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff2d6';
   ctx.fillRect(0, 0, 512, 640);
+  fibres(ctx, 512, 640);
   ctx.fillStyle = '#934531';
   ctx.fillRect(37, 43, 9, 47);
   ctx.font = 'bold 29px serif';
@@ -53,6 +55,43 @@ export function handoff(group) {
   // +z points to the top, readable from the reader's side.
   const page = new T.Mesh(geo, new T.MeshStandardMaterial({ map, side: T.DoubleSide, roughness: 0.94 }));
   page.name = 'Handoff sheet';
+  const corner = { value: 0 };
+  page.material.userData.corner = corner;
+  page.material.onBeforeCompile = (s) => {
+    s.uniforms.corner = corner;
+    s.fragmentShader =
+      'uniform float corner;\n' +
+      s.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        `
+      float pool=smoothstep(.67,1.04,vMapUv.x*.47+vMapUv.y*.53);
+      outgoingLight+=vec3(1.35,.82,.30)*pool*corner;
+      #include <opaque_fragment>`,
+      );
+  };
+  // A second cut edge follows the bend; keep the two grip zones flat.
+  const back = canvas.ownerDocument?.createElement('canvas') || document.createElement('canvas');
+  back.width = 512;
+  back.height = 640;
+  const pulp = back.getContext('2d');
+  pulp.fillStyle = '#fbe8c0';
+  pulp.fillRect(0, 0, 512, 640);
+  fibres(pulp, 512, 640);
+  pulp.globalAlpha = 0.2;
+  pulp.drawImage(canvas, 0, 0);
+  const verso = new T.CanvasTexture(back);
+  verso.colorSpace = T.SRGBColorSpace;
+  verso.anisotropy = 4;
+  const edge = new T.Mesh(
+    geo,
+    new T.MeshStandardMaterial({ map: verso, side: T.FrontSide, roughness: 0.95 }),
+  );
+  edge.material.onBeforeCompile = page.material.onBeforeCompile;
+  page.material.side = T.BackSide;
+  page.material.shadowSide = T.DoubleSide;
+  edge.name = 'Paper verso';
+  edge.position.y = -0.00086;
+  page.add(edge);
   page.castShadow = page.receiveShadow = true;
   group.add(page);
   const pos = geo.attributes.position;
@@ -67,10 +106,11 @@ export function handoff(group) {
         0,
       ),
     );
-    const wind = gust(t - 0.26);
+    const wind = gust(t - 0.46);
     for (let i = 0; i < pos.count; i++) {
       const free = T.MathUtils.smoothstep(pos.getZ(i), 0.028, 0.129);
-      const flutter = 0.006 * wind * Math.sin(5 * t + pos.getX(i) * 15);
+      const flutter =
+        (0.006 + 0.005 * Math.abs(pos.getX(i) / 0.105)) * wind * Math.sin(5 * t + pos.getX(i) * 15);
       pos.setY(i, free * b.lift * (-0.014 + flutter + 0.003 * Math.cos(20 * pos.getX(i))));
     }
     pos.needsUpdate = true;

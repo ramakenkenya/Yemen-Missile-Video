@@ -8,6 +8,12 @@ function noise(u,v,n){let x=u*n,y=v*n,i=Math.floor(x),j=Math.floor(y),s=x-i,t=y-
 function tile(kind){
  if(tiles.has(kind))return tiles.get(kind);let N=256,data=new Uint8Array(N*N*4);
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){let u=i/N,v=j/N,l=noise(u,v,4),d=noise(u,v,19),grain=hash(i,j),h=.35*l+.23*d+.23*noise(u,v,63)+.19*grain;
+ if(kind==='leaf'){
+   const vein=Math.abs(u-.5),rib=Math.abs(Math.sin((v*8-vein*1.8)*PI));
+   h=.48+.20*h+.28*Math.exp(-vein*44)+.20*Math.exp(-rib*10)-.4*vein;
+ }
+ if(kind==='plaster')h=.55*h+.46*l+.105*Math.sin(v*75+3*l)+.1*grain;
+ if(kind==='earth')h+=.14*(grain-.5)+.046*Math.sin(11*v+22*l);
  if(kind==='cloth')h=.28*h+.36*(.5+.5*cos(PI*i/2))+.29*(.5+.5*sin(PI*j/3+.38*cos(i*PI/2)))+.07*l;
  if(kind==='wood')h=.46*h+.42*(.5+.5*sin((v*31+2*l+.5*d)*2*PI))+.12*l;
  if(kind==='rock')h=.46*h+.35*(.5+.5*sin((v*17+1.2*l+.35*sin(u*2*PI))*2*PI))+.19*d;
@@ -58,7 +64,7 @@ export function escarpment(scene,x,z,w,h,d,i){
  for(let j=0;j<=levels;j++){let t=j/levels;for(let a=0;a<=seg;a++){let ang=2*PI*a/seg;
  let shoulder=.98-.20*t-.22*t**4+.039*cos(t*PI*10+.7*sin(ang*2))+.017*sin(t*105+ang*2);
  let irregular=1+.099*sin(ang*3+i)+.061*cos(ang*5-t*2+i)+.035*sin(ang*9+t*4);
- let rr=shoulder*irregular;let elev=h*t+.042*sin(ang*3+t*5)*sin(t*PI)+.055*cos(ang*2+i)*t;
+ let rr=shoulder*irregular*(1+.014*(j%3===0?1:-.4));let elev=h*t+.042*sin(ang*3+t*5)*sin(t*PI)+.055*cos(ang*2+i)*t;
  if(j===levels)rr*=.84;
  v.push(x+w*rr*cos(ang)+.12*t,elev,z+d*rr*sin(ang));uv.push(a/seg*3,t*1.5);
  // Oblique laminae truncate against broader horizontal bedding contacts.
@@ -71,16 +77,16 @@ export function escarpment(scene,x,z,w,h,d,i){
 export function foliage(){
  const p=[],colors=[],uv=[],idx=[],n=12;
  for(let i=0;i<=n;i++){let q=i/n,w=Math.max(.014,Math.sin(Math.PI*q)**.8);
- for(let k of [-1,0,1]){p.push(k*w,.18*Math.sin(Math.PI*q)+.20*(1-Math.abs(k))*w-.12*q,2*q-1);let v=.63+.25*q+(k===0?.20:0);colors.push(v,v,.92*v);uv.push((k+1)/2,q)}
+ for(let k of [-1,0,1]){p.push(k*w*(1+.08*k*sin(q*6.28)),.18*Math.sin(Math.PI*q)+.20*(1-Math.abs(k))*w-.12*q,2*q-1);let v=.63+.25*q+(k===0?.20:0);colors.push(v,v,.92*v);uv.push((k+1)/2,q)}
  if(i<n){let s=i*3;idx.push(s,s+3,s+1,s+1,s+3,s+4,s+1,s+4,s+2,s+2,s+4,s+5)}}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(idx);g.computeVertexNormals();return g
 }
 export function atmosphere(scene){
  // Sky and distant highlands surround the table; they hold up in a reverse angle as well.
- let sky=new T.Mesh(new T.SphereGeometry(85,64,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 ray;float hash(vec2 p){return fract(sin(dot(p,vec2(31.14,77.2)))*4375.1);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}void main(){vec3 p=normalize(ray);float h=clamp(p.y*1.9,0.,1.);vec2 uv=p.xz*4./(.50+max(p.y,0.));float clouds=.55*n(uv)+.30*n(uv*2.)+.15*n(uv*4.);vec3 co=mix(vec3(.91,.81,.65),vec3(.59,.68,.71),h);co=mix(co,vec3(1.,.95,.84),smoothstep(.35,.78,clouds)*(.3+.55*h));gl_FragColor=vec4(co,1.);
+ let sky=new T.Mesh(new T.SphereGeometry(85,64,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{topColor:{value:new T.Color()},lowColor:{value:new T.Color()},air:{value:new T.Vector3()}},vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`uniform vec3 topColor,lowColor,air;varying vec3 ray;float hash(vec2 p){return fract(sin(dot(p,vec2(31.14,77.2)))*4375.1);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);}void main(){vec3 p=normalize(ray);float h=clamp(p.y*1.9,0.,1.);vec2 uv=p.xz*4./(.50+max(p.y,0.));uv+=vec2(air.x*.031,air.x*.006);float clouds=.55*n(uv)+.30*n(uv*2.)+.15*n(uv*4.);vec3 co=mix(lowColor,topColor,h);co=mix(co,lowColor*1.14,smoothstep(.38,.84,clouds+.09*air.y)*(.30+.53*h));gl_FragColor=vec4(co,1.);
 #include <colorspace_fragment>
 }`}));
- scene.add(sky);for(let k=0;k<3;k++){let pts=[],cs=[],ix=[],rs=200;for(let j=0;j<=5;j++)for(let a=0;a<=rs;a++){
+ sky.name='Painted sky';scene.add(sky);for(let k=0;k<3;k++){let pts=[],cs=[],ix=[],rs=200;for(let j=0;j<=5;j++)for(let a=0;a<=rs;a++){
  let f=a/rs*PI*2,r=24+k*8+j*1.4+.82*cos(f*35+j*.5)+.53*sin(f*57+j*.67);let bench=Math.tanh(3.7*(Math.sin(f*5.1+k*.55)+.43*Math.cos(f*9+.4*k)));let top=2.1+k*.98+1.22*bench+.49*sin(f*10+k)+.21*cos(f*35+k)+.11*sin(f*47+k);let yy=-2+(top+3)*(j/5)**.68+.18*sin(f*39+j*.75)+.12*sin(f*82+j*2);pts.push(r*cos(f),yy,r*sin(f));let co=new T.Color(['#b69f82','#c3b198','#d6c7b0'][k]).multiplyScalar(.93+.08*cos(f*31+j*.5));cs.push(co.r,co.g,co.b);if(j<5&&a<rs){let n=j*(rs+1)+a;ix.push(n,n+1,n+rs+1,n+1,n+rs+2,n+rs+1)}}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(cs,3));g.setIndex(ix);g.computeVertexNormals();scene.add(new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})))}
 }

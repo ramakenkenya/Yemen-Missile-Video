@@ -1,3 +1,4 @@
+import {gust} from './desert-wind.js';
 import {readerHands,grip,pitch} from './paper.js';
 import {dressCrew} from './wardrobe.js';
 import {deskBeat} from './desk-action.js';
@@ -39,7 +40,7 @@ function geometry(s,b,limbs){
 const joints=JSON.parse(new TextDecoder().decode(await bytes('joints.json')));
 const models=await Promise.all(catalog.map(async s=>({...s,parts:await Promise.all(s.parts.map(async p=>{
  const [data,map,limbs]=await Promise.all([bytes(p.file),texture(p.name==='clothes'?'desk-cloth'+s.id:p.map),['skin','clothes'].includes(p.name)?bytes(p.file.replace('.bin','-limbs.bin')).then(b=>new Uint8Array(b)):null]);const cards=p.name==='hair'||p.name==='brows';
- return {name:p.name,geo:geometry(p,data,limbs),mat:new T.MeshStandardMaterial({map,roughness:p.name==='eyes'?.38:p.name==='skin'?.68:.91,side:cards||p.name==='clothes'?T.DoubleSide:T.FrontSide,alphaTest:cards?.30:0})}
+ return {name:p.name,geo:geometry(p,data,limbs),mat:new T.MeshStandardMaterial({map,roughness:p.name==='eyes'?.38:p.name==='skin'?.82:.91,side:cards||p.name==='clothes'?T.DoubleSide:T.FrontSide,alphaTest:cards?.30:0})}
 }))})));
 export function seatedActor(parent,x,z,dir,porter=false){
  const model=models[dir>0?0:1],root=new T.Group();root.name=dir>0?'Desk performer · editor':'Desk performer · reader';
@@ -67,6 +68,14 @@ export function seatedActor(parent,x,z,dir,porter=false){
  if(porter&&p.name==='clothes'){m.material=m.material.clone();m.material.color.set(id?'#73919a':'#cb9762')}
  if(p.name==='eyes'){eyes=m;eyes.frustumCulled=false}m.name=p.name;if(p.name==='skin')skin=m;m.castShadow=p.name!=='brows'&&p.name!=='eyes';m.receiveShadow=!['skin','eyes','brows'].includes(p.name);root.add(m);m.bind(skeleton,new T.Matrix4());m.normalizeSkinWeights()}
  dressCrew({id,base,head,chest,neck:model.neck,porter});
+ const loose=[];
+ root.traverse(o=>{
+   if(!/tucked end|Shoulder shawl|Shawl fringe|Seated thobe/.test(o.name))return;
+   loose.push([o,o.geometry.attributes.position.clone()]);
+ });
+ skin.material=skin.material.clone();
+ skin.material.emissive.set('#572617');skin.material.emissiveIntensity=.085;
+
  root.position.set(x,.125,z);root.rotation.y=dir*Math.PI/2;parent.add(root);
  const unit=(a,b)=>b.clone().sub(a).normalize(),quat=(a,b)=>new T.Quaternion().setFromUnitVectors(a,b);
  function solve(a,target,orient){
@@ -93,7 +102,22 @@ export function seatedActor(parent,x,z,dir,porter=false){
   }
   pos.needsUpdate=true;
  }
- function tick(t){const b=deskBeat(t),phase=id?1.65:0, breath=Math.sin(t*1.64+phase), weight=Math.sin(t*.81+phase);
+ function tick(t,b=deskBeat(t),weather=t){
+ const breeze=gust(weather-.37);
+ for(const [o,base] of loose){
+   const {position:p,uv}=o.geometry.attributes;
+   for(let j=0;j<p.count;j++){
+     let v=uv.getY(j);
+     const hem=o.name.startsWith('Seated'),tail=o.name.startsWith('Sumada');
+     if(o.name==='Shawl fringe')v=base.getZ(j)>.01?0:1;
+     const free=hem?(1-v)**4:tail?v**2:(2*v-1)**4;
+     const a=breeze*free*(.68+.32*Math.sin(weather*5+base.getX(j)*22));
+     p.setX(j,base.getX(j)+a*(hem?.006:.013));
+     p.setZ(j,base.getZ(j)+a*(hem?.003:tail?-.011:v<.5?.012:-.012));
+   }
+   p.needsUpdate=true;o.geometry.computeVertexNormals();
+ }
+ const phase=id?1.65:0, breath=Math.sin(t*1.64+phase), weight=Math.sin(t*.81+phase);
  const follow=deskBeat(t-.19),gaze=id?b.reply:b.attend;
  const blink=[.36,3.18,6.59,10.82,11.13,14.74].reduce((k,at)=>{
   const d=(t+phase+17)%17-at;return Math.max(k,d<0||d>.185?0:Math.sin(Math.PI*(d<.06?d/.12:.5+(d-.06)/.25))**1.25);
@@ -103,10 +127,10 @@ export function seatedActor(parent,x,z,dir,porter=false){
  for(let i=1;i<=2;i++)skin.morphTargetInfluences[i]=id?0:b.typing*.94*(.5+.5*Math.sin(t*15+i*2.3+Math.sin(t*3)));
  const lean=id? .08+.038*b.point-.052*follow.reply:.076+.059*b.enter-.055*follow.attend;
  chest.rotation.set(lean+.012*breath,id?.042*b.point:-.04*b.checked,dir*(.022*weight+.015*b.lift));
- const nod=.072*b.nod;
+ const nod=.094*b.nod-.018*deskBeat(t-.27).nod;
  head.rotation.set(id?.37-.26*b.lift-.115*follow.reply+.006*weight:.24-.252*follow.attend+nod,
  id?-.05*follow.point:.045*follow.attend,dir*(.023*Math.cos(t*.8)+.045*follow.point));
- look(.014*Math.sin(t*7+phase),.088-.17*gaze+.10*(id?follow.reply:follow.attend));
+ look(.014*Math.sin(t*7+phase)+.04*(b.attend-follow.attend),.088-.17*gaze+.10*(id?follow.reply:follow.attend));
   for(let i=0;i<2;i++){let a=arms[i],k=a.side,w=a.w.clone(),orient=new T.Quaternion(),tilt=.17;
  w.y+=id===0?.057:.047;
  if(id===0){w.x+=.021*Math.sin(t*3+k)*b.typing;w.z+=.008*Math.cos(t*5+i)*b.typing;
@@ -119,8 +143,8 @@ export function seatedActor(parent,x,z,dir,porter=false){
  }
   orient.setFromEuler(new T.Euler(tilt,0,id===0?-k*.23:0));solve(a,w,orient)}
  }
- function carry(t,cycle,turn){
-   tick(t);
+ function carry(t,cycle,turn,weather=t){
+   tick(t,deskBeat(t),weather);
    chest.rotation.set(.057+.012*Math.cos(cycle*2),.029*Math.sin(cycle),.022*Math.cos(cycle));
    head.rotation.set(.083+.028*Math.cos(cycle*2-.6),turn+.032*Math.sin(t*2),-.018*Math.cos(cycle-.4));
    look(.12*turn,.03);

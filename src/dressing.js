@@ -139,7 +139,7 @@ export function furnish(scene, desk, { box, orb, beam, part, rand }) {
   motes.name = 'Sunlit dust';
   scene.add(motes);
   const bounce = new T.PointLight('#ffd39c', 0.92, 3.22, 1.55);
-  bounce.position.set(-3.96, 1.89, 2.87);
+  bounce.name="Desk light";bounce.position.set(-3.96, 1.89, 2.87);
   scene.add(bounce);
   return (t) => {
     const height = Math.max(0, page.position.y - 0.685);
@@ -168,6 +168,9 @@ export function windLeaves(o, clock) {
    float flex=(.16+.84*uv.y)*(.18+breeze.y)*wave;
    transformed.y+=flex*.39;
    transformed.x+=flex*.27;
+   float turn=.26*flex;
+   transformed.xy=mat2(cos(turn),sin(turn),-sin(turn),cos(turn))*transformed.xy;
+   transformed.x*=1.+.16*sin(phase*4.7);
    #include <project_vertex>`,
       );
   };

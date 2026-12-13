@@ -6,7 +6,8 @@ function linen(base,border=false){
  const key=base+border;if(swatches.has(key))return swatches.get(key);
  const N=128,data=new Uint8Array(4*N*N),c=new T.Color(base).convertLinearToSRGB();
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
-  let k=1+.026*sin(x*Math.PI/2)+.033*cos(y*Math.PI/2)+.014*sin((y+x)*tau/8);
+  let k=1+.049*sin(x*Math.PI/2)+.05*cos(y*Math.PI/2)+.014*sin((y+x)*tau/8);
+  if(!border&&(x===0||x===1||x===4))k*=.78;
   if(border&&(x<17||x>110)){let edge=Math.min(x,127-x);if([2,3,7,13,14].includes(edge)||edge>7&&edge<13&&Math.abs((y%12)-6)===edge-7)k*=.58}
   let i=4*(y*N+x);for(const [j,ch] of [c.r,c.g,c.b].entries())data[i+j]=Math.min(255,Math.round(255*ch*k));data[i+3]=255;
  }

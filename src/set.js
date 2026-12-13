@@ -1,3 +1,5 @@
+import {fibres} from './fibre.js';
+import {lighting} from './light.js';
 import {furnish,windLeaves} from './dressing.js';
 import {porters} from './porters.js';
 import {desertWind,gust} from './desert-wind.js';
@@ -11,21 +13,40 @@ import {actionAt} from './shots.js';
 const V=(x,y,z)=>new T.Vector3(x,y,z), PI=Math.PI;
 export function makeSet(scene,{highResolution=false}={}){
  let seed=933071;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const panes=['#ffbc69','#ffe09e','#e7a75a','#ffa04c'].map((emissive,i)=>{
+  const m=new T.MeshStandardMaterial({color:['#49515b','#34464e','#272732','#66504a'][i],roughness:.22,emissive,emissiveIntensity:0});
+  m.userData.glass=true;return m
+ });
+ // Round the main earthen masses. The inlaid trim stays sharp.
+ const facade=new T.BoxGeometry(1,1,1,10,12,10),coords=facade.attributes.position;
+ for(let j=0;j<coords.count;j++){
+   const a=new T.Vector3().fromBufferAttribute(coords,j);
+   for(const k of ['x','y','z'])if(Math.abs(a[k])>.31&&Math.abs(a[k])<.49)a[k]=Math.sign(a[k])*.482;
+   const b=a.clone().clampScalar(-.478,.478);
+   a.sub(b).setLength(.022).add(b);
+   a.z+=.003*Math.sin(a.x*23+a.y*14)*Math.cos(a.y*17);
+   coords.setXYZ(j,a.x,a.y,a.z);
+ }
+ facade.computeVertexNormals();
  const paints=new Map(),batches=new Map(),gBox=new T.BoxGeometry(1,1,1),gOrb=new T.IcosahedronGeometry(1,1),gRock=new T.CylinderGeometry(1,1.05,1,13),gStick=new T.CylinderGeometry(.75,1,1,7),gLeaf=foliage();
  const paint=c=>{if(typeof c!=='string')return c;if(!paints.has(c))paints.set(c,material(c,['#9e734d','#73573f','#72543b','#70553c','#736044'].includes(c)?'wood':'earth'));return paints.get(c)};
  const ivory='#ead9b4',cream='#ffebbd',clay='#ba8057',earth='#996247',dark='#433a31',red='#934831',green='#405643',gold='#c88d57',olive='#839060';
+ const leaves=new Map();
  const obj=new T.Object3D(),up=V(0,1,0);
- function part(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){const m=paint(c);if(g===gLeaf){m.side=T.DoubleSide;m.vertexColors=true}const key=g.uuid+m.uuid;obj.position.set(x,y,z);obj.rotation.set(rx,ry,rz);obj.scale.set(w,h,d);obj.updateMatrix();if(!batches.has(key))batches.set(key,{g,m,a:[]});batches.get(key).a.push(obj.matrix.clone())}
+ function part(g,c,x,y,z,w,h,d,rx=0,ry=0,rz=0){let m=paint(c);if(g===gLeaf){
+   if(!leaves.has(c))leaves.set(c,material(c,'leaf',{side:T.DoubleSide,roughness:.99,bumpScale:.001,vertexColors:true}));
+   m=leaves.get(c)
+ }const key=g.uuid+m.uuid;obj.position.set(x,y,z);obj.rotation.set(rx,ry,rz);obj.scale.set(w,h,d);obj.updateMatrix();if(!batches.has(key))batches.set(key,{g,m,a:[]});batches.get(key).a.push(obj.matrix.clone())}
  const box=(...p)=>part(gBox,...p),orb=(...p)=>part(gOrb,...p);
  function beam(c,a,b,r){let d=b.clone().sub(a),q=new T.Quaternion().setFromUnitVectors(up,d.clone().normalize()),e=new T.Euler().setFromQuaternion(q),mid=a.clone().lerp(b,.5);part(gStick,c,mid.x,mid.y,mid.z,r,d.length(),r,e.x,e.y,e.z)}
  function surface(w,h,draw){
   const can=document.createElement('canvas');can.width=w;can.height=h;let p=can.getContext('2d');draw(p,w,h);
   let tex=new T.CanvasTexture(can);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;return new T.MeshStandardMaterial({map:tex,roughness:1,side:T.DoubleSide})
  }
- function sheet(m,w,h,parent,x,y,z,floor=false){let o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);if(floor)o.rotation.x=-PI/2;parent.add(o);o.receiveShadow=true;return o}
+ function sheet(m,w,h,parent,x,y,z,floor=false){let o=new T.Mesh(new T.PlaneGeometry(w,h),m);o.position.set(x,y,z);if(floor){o.rotation.x=-PI/2;o.name='Printed folio'}parent.add(o);o.receiveShadow=true;return o}
  function flat(n,c,x,y,z,w,h,d,parent){let o=new T.Mesh(gBox,paint(c));o.name=n;o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;parent.add(o);return o}
  function group(n,x=0,y=0,z=0){let g=new T.Group();g.name=n;g.position.set(x,y,z);scene.add(g);return g}
- function paper(p,w,h,c='#eadab9'){p.fillStyle=c;p.fillRect(0,0,w,h);for(let i=0;i<w*h/70;i++){p.fillStyle=rand()>.5?'#7f663413':'#fff8db24';p.fillRect(rand()*w,rand()*h,rand()*4+1,1)}}
+ function paper(p,w,h,c='#eadab9'){p.fillStyle=c;p.fillRect(0,0,w,h);fibres(p,w,h);for(let i=0;i<w*h/70;i++){p.fillStyle=rand()>.5?'#7f663413':'#fff8db24';p.fillRect(rand()*w,rand()*h,rand()*4+1,1)}}
  function line(p,s,x,y,size,ink='#403c31',serif=false){p.fillStyle=ink;p.font=(serif?'':'600 ')+size+'px '+(serif?'Georgia, serif':'Arial, sans-serif');p.fillText(s,x,y)}
  // Binding, folios and paper edge. All coordinates refer to the same book.
  box('#55483a',0,-.72,0,22,.8,15.5);box('#b7a38a',0,-1.52,0,150,.34,150);box('#394b3c',0,-.29,0,15.2,.17,9.5)
@@ -49,18 +70,26 @@ export function makeSet(scene,{highResolution=false}={}){
  let k=.77+.17*Math.sin(x*2+z*1.1)**2+.10*rand();colours.push(k,k*.97,k*.89);
  }floor.setAttribute('color',new T.Float32BufferAttribute(colours,3));floor.computeVertexNormals();
  land.vertexColors=true;land.map=land.map.clone();land.map.repeat.set(9,3);land.map.needsUpdate=true;
- let ground=new T.Mesh(floor,land);ground.receiveShadow=true;scene.add(ground);
+ let ground=new T.Mesh(floor,land);ground.name='Mineral wash';ground.receiveShadow=true;scene.add(ground);
  [[-5.5,-1.4,1.36,1.47,.91],[-6.38,-.65,.74,.86,.57],[-4.88,-.56,.80,.77,.53],[-5.25,.16,.54,.35,.35],[-6.1,-2.69,1.05,1.11,.75]].forEach((a,i)=>escarpment(scene,...a,i));
  for(let k=0;k<85;k++){let xx=rand()*12-6,zz=.16-rand()*3.8;for(let j=0;j<5;j++){let a=rand()*PI*2;part(gLeaf,['#908654','#807947','#74794c'][j%3],xx+Math.cos(a)*.06,.12+rand()*.05,zz+Math.sin(a)*.07,.017,.17,.021,.53*Math.cos(a),a,.57*Math.sin(a))}}
  for(let i=0;i<155;i++){let x=rand()*9-3.3,z=-.45+.42*Math.sin(x*1.35)+(rand()-.5)*.51,r=.026+rand()*.069;orb(['#a89579','#b6a58b','#866e57'][i%3],x,r*.37,z,r,r*.43,r*.64)}
  // Earthen façades have actual reveals and raised plaster trim.
  for(let [x,z,w,d,h] of [[3.4,-2.65,1.48,1.28,2.68],[4.82,-2.06,1.36,1.26,2.14],[2.16,-2.87,1.05,1.06,1.73],[5.8,-3.35,1.27,1.07,2.83]]){
- box(clay,x,h/2,z,w,h,d);box('#a77959',x,.20,z,w+.09,.4,d+.08);const face=z+d/2;
+ part(facade,material(clay,'plaster',{roughness:.98,bumpScale:.026}),x,h/2,z,w,h,d);
+ for(let k=0;k<13;k++){
+    const f=(k-6)/13;
+    box(k%3?'#c18c66':'#bb855f',x+f*w,h+.012+.015*Math.sin(5*k+x),z+d*.455,w/13+.001,.085,d*.086);
+    orb('#a67c59',x+f*w,.126,z+d*.5+.06,.048+.055*Math.abs(f),.021+.029*Math.abs(f),.044);
+ }
+ box('#a77959',x,.20,z,w+.09,.4,d+.08);const face=z+d/2;
  for(let band=0;band<Math.floor(h/.51);band++){let yy=band*.51+.31;box(earth,x,yy,z,w+.025,.018,d+.025)}
  for(let yy of [.18,h-.26,h-.13,h-.035])box(cream,x,yy,z,w+.048,.035,d+.048);
  for(let col of [-1,0,1])for(let row=0;row<Math.floor((h-.38)/.52);row++){
- let xx=x+col*w*.28,yy=.55+row*.51;box(cream,xx,yy,face+.006,.22,.3,.02);box(dark,xx,yy-.012,face+.024,.16,.22,.021);orb(cream,xx,yy+.14,face+.016,.114,.093,.019);orb(earth,xx,yy+.14,face+.034,.077,.061,.012);box(cream,xx,yy+.034,face+.048,.16,.017,.016);
- if(col===0){box(cream,x-w/2-.01,yy,z,.028,.3,.2);box(dark,x-w/2-.03,yy,z,.018,.21,.14)}}
+ let xx=x+col*w*.28,yy=.55+row*.51;box(cream,xx,yy,face+.006,.22,.3,.02);box(panes[(row*7+col+Math.floor(x*8))%4],xx,yy-.012,face+.02,.16,.22,.011);
+ for(const side of [-1,1])box('#d2b48d',xx+side*.088,yy-.01,face+.032,.019,.236,.045);
+ box('#8d6246',xx,yy-.128,face+.038,.18,.013,.045);orb(cream,xx,yy+.14,face+.016,.114,.093,.019);orb(earth,xx,yy+.14,face+.034,.077,.061,.012);box(cream,xx,yy+.034,face+.048,.16,.017,.016);
+ if(col===0){box(cream,x-w/2-.01,yy,z,.028,.3,.2);box(panes[(row+1)%4],x-w/2-.03,yy,z,.018,.21,.14)}}
  for(let side of [-1,1])box('#cf9468',x+side*(w/2-.05),h+.063,z,.10,.15,d);
  for(let k=0;k<9;k++)box(cream,x-w*.43+k*w*.108,h-.19,face+.022,.055,.055,.026,0,0,.785);
  box(dark,x,.18,face+.014,.27,.36,.023)}
@@ -98,13 +127,20 @@ export function makeSet(scene,{highResolution=false}={}){
  for(let {g,m,a} of batches.values()){let o=new T.InstancedMesh(g,m,a.length);a.forEach((mat,i)=>o.setMatrixAt(i,mat));o.castShadow=o.receiveShadow=true;if(g===gLeaf)windLeaves(o,clock);scene.add(o)}
  let hemi=new T.HemisphereLight('#e6f0ff','#bd8b69',1.36);scene.add(hemi);
  let sun=new T.DirectionalLight('#ffebc6',2.45);sun.position.set(-8,8,4);sun.castShadow=true;sun.shadow.mapSize.setScalar(highResolution?4096:2048);Object.assign(sun.shadow.camera,{left:-11,right:11,top:9,bottom:-9,near:.5,far:38});sun.shadow.radius=3;sun.shadow.normalBias=.004;sun.shadow.bias=-.00015;scene.add(sun,sun.target);
+ const light=lighting(scene,sun,hemi,panes);
+ // Draw the editorial underline on the actual citation plane, beneath the camera.
+ const ink=new T.Mesh(new T.PlaneGeometry(1,.021),new T.MeshBasicMaterial({color:'#993f29'}));
+ ink.name='Source underline';ink.rotation.x=-PI/2;scene.add(ink);
+ Object.defineProperty(scene.userData,'sun',{value:sun});
  return function update(t,performerTime=t,weatherTime=performerTime){let s=actionAt(t);
+ const draw=T.MathUtils.smoothstep(scene.userData.lastKey??0,8.14,9.38);
+ ink.visible=draw>0;ink.scale.x=2.61*draw;ink.position.set(1.38+1.305*draw,.018,3.19);
  desk.tick(performerTime,weatherTime);
  ambient(weatherTime);
  clock.value.set(weatherTime,gust(weatherTime-.33));
  crew(weatherTime,t<16.8&&!scene.userData.exhibitStage&&!scene.userData.quietLane);
  walkBehind(weatherTime);sand(weatherTime);moveCloth(weatherTime,gust(weatherTime-.17));
  exhibits(t,s.cards);
- notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;sun.color.set(s.late>.5?'#f4e7d3':'#ffebc6');
+ notice.visible=t>=29.7&&t<35.99;notice.rotation.x=-PI*(1-s.notice)*.52;folder.visible=t>=29.7;folder.position.y=.035+s.folder*.025;light(weatherTime,performerTime);
  }
 }
