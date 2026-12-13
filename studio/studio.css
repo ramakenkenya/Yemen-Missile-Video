@@ -358,3 +358,44 @@ footer {
     padding: 9px 6px;
   }
 }
+#monitor {
+  container-type: size;
+}
+#guide {
+  position: absolute;
+  pointer-events: none;
+  width: min(100cqw, 56.25cqh);
+  aspect-ratio: 9/16;
+  overflow: hidden;
+}
+#guide::before {
+  position: absolute;
+  content: '';
+  inset: 10% 15% 21% 6%;
+  border: 1px dashed #fff4cfbf;
+  box-shadow: 0 0 0 1200px #0c0e154f;
+}
+#cuts:not([hidden]) {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+#cuts button {
+  padding: 6px 0;
+  text-transform: capitalize;
+  font-size: 12px;
+  flex: 1;
+  min-width: 0;
+}
+#cuts button[aria-current='true'] {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+nav button:nth-child(-n + 5) i {
+  color: var(--gold);
+}
+@media (min-width: 801px) {
+  nav button {
+    padding-block: clamp(7px, 1.06vh, 12px);
+  }
+}

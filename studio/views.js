@@ -1,6 +1,20 @@
+import { shorts, composition } from './shorts.js';
 import { glide, ease5 } from '../src/lens.js';
 import { route } from '../src/porters.js';
 export const marks = {
+  ...Object.fromEntries(
+    Object.entries(shorts).map(([key, row]) => [
+      key,
+      [
+        row.name,
+        'Short ' +
+          key.slice(-1) +
+          ' · ' +
+          row.end +
+          ' s picture study. The final voice and search card are added in the edit.',
+      ],
+    ]),
+  ),
   key: ['The Last Key', '12 seconds · Watch the page catch the light. Listen for the final keystroke.'],
   desk: ['The exchange', 'The reader lifts the page. The editor pauses, looks up and nods.'],
   reader: [
@@ -18,6 +32,7 @@ export const marks = {
   towers: ['The courtyard', 'Plaster bands, timber divisions, coloured transoms and recessed windows.'],
 };
 export function framing(id, time, portrait) {
+  if (Object.hasOwn(shorts, id)) return composition(id, time, portrait, framing);
   const period = id === 'lane' ? 18.72 : id === 'orchard' ? 24 : 14.4;
   const q = time % 7.2,
     k = (1 - Math.cos((time * 2 * Math.PI) / period)) / 2;

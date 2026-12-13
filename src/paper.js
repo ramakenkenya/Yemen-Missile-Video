@@ -52,6 +52,9 @@ export function handoff(group) {
   map.anisotropy = 4;
   const geo = new T.PlaneGeometry(0.21, 0.25, 12, 24);
   geo.rotateX(Math.PI / 2);
+  // The printed side faces the reader from the reverse of PlaneGeometry.
+  const uv = geo.getAttribute('uv');
+  for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
   // +z points to the top, readable from the reader's side.
   const page = new T.Mesh(geo, new T.MeshStandardMaterial({ map, side: T.DoubleSide, roughness: 0.94 }));
   page.name = 'Handoff sheet';
@@ -64,7 +67,7 @@ export function handoff(group) {
       s.fragmentShader.replace(
         '#include <opaque_fragment>',
         `
-      float pool=smoothstep(.67,1.04,vMapUv.x*.47+vMapUv.y*.53);
+      float pool=smoothstep(.67,1.04,(1.0-vMapUv.x)*.47+vMapUv.y*.53);
       outgoingLight+=vec3(1.35,.82,.30)*pool*corner;
       #include <opaque_fragment>`,
       );

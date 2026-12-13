@@ -43,9 +43,11 @@
         </div>
         <div id="monitor">
           <canvas id="picture" aria-label="Animated 3D scene"></canvas>
+          <div id="guide" hidden aria-hidden="true"></div>
           <button id="start" hidden>▶ &nbsp; Play with sound</button>
           <p id="status" role="status">Preparing the set…</p>
         </div>
+        <div id="cuts" hidden aria-label="Jump to shot"></div>
         <div class="transport">
           <button id="play" aria-label="Play" title="Play or pause (space)">▶</button>
           <button id="prev" aria-label="Previous frame" title="Previous frame (left arrow)">−1</button>
@@ -67,7 +69,9 @@
             <p id="note"></p>
           </div>
           <div class="tools">
-            <button id="listen" hidden>Score on</button>
+            <button id="safe" aria-pressed="false" title="Approximate Shorts interface clearance">
+              Shorts guides</button
+            ><button id="listen" hidden>Score on</button>
             <button id="focus" aria-pressed="true">Focus pull</button><button id="wind">Wind sound off</button
             ><button id="still">Save 4K PNG</button>
           </div>

@@ -1,3 +1,4 @@
+import { shorts, shotAt, swifts } from './shorts.js';
 import * as T from '../vendor/three.module.min.js';
 import { lightMenu } from '../src/light.js';
 import { framing, marks } from './views.js';
@@ -12,6 +13,10 @@ let portrait =
     params.get('format') === 'portrait' ||
     (!params.has('format') && matchMedia('(max-width: 650px)').matches),
   id = Object.hasOwn(marks, params.get('shot')) ? params.get('shot') : 'key';
+let flock,
+  guides = params.has('guides');
+if (shorts[id] && !params.has('format')) portrait = true;
+if (shorts[id] && !params.has('light')) params.set('light', shorts[id].look);
 let pull = params.get('focus') !== 'deep',
   playing = id !== 'key' && !params.has('t') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 let time = Number(params.get('t')) || 0,
@@ -63,20 +68,27 @@ const syncWind = windListen(
   $('wind'),
   () => time,
   () => playing && !locked && id !== 'key',
-  () => ({
-    near:
-      id === 'desk' || id === 'editor' || id === 'reader'
+  () => {
+    const clip = shotAt(id, time),
+      lens = clip?.lens ?? id;
+    return {
+      near: ['desk', 'reader', 'editor', 'keys', 'folio'].includes(lens)
         ? 1
-        : id === 'curtain'
+        : lens === 'curtain'
           ? 0.38
-          : id === 'reveal'
-            ? 1 - T.MathUtils.smoothstep(time, 3, 8)
+          : lens === 'reveal'
+            ? 1 - T.MathUtils.smoothstep(clip?.travel ?? time, 3, 8)
             : 0,
-    leaf: id === 'orchard' ? 1 : id === 'lane' ? 0.48 : 0.1,
-    linen: id === 'curtain' ? 1 : id === 'desk' ? 0.4 : 0.15,
-    pan: id === 'curtain' ? 0.4 : -0.36,
-  }),
+      leaf: lens === 'orchard' ? 1 : lens === 'lane' ? 0.48 : 0.1,
+      linen: lens === 'curtain' ? 1 : lens === 'desk' ? 0.4 : 0.15,
+      pan: lens === 'curtain' ? 0.4 : -0.36,
+    };
+  },
 );
+$('safe').onclick = () => {
+  guides = !guides;
+  refresh();
+};
 const choices = new Map();
 function address(freeze = !playing) {
   const u = new URL(location.href);
@@ -86,9 +98,13 @@ function address(freeze = !playing) {
   u.searchParams.set('light', $('light').value || params.get('light') || 'cloud');
   if (freeze) u.searchParams.set('t', time.toFixed(5));
   if (!pull) u.searchParams.set('focus', 'deep');
+  if (guides) u.searchParams.set('guides', '1');
   return u.href;
 }
 function refresh() {
+  $('guide').hidden = !guides || !portrait;
+  $('safe').hidden = !portrait;
+  $('safe').setAttribute('aria-pressed', String(guides));
   document.body.classList.toggle('tall', portrait);
   $('wide').setAttribute('aria-pressed', String(!portrait));
   $('tall').setAttribute('aria-pressed', String(portrait));
@@ -103,7 +119,18 @@ function refresh() {
   sync();
 }
 function choose() {
-  length = id === 'key' ? 12 : id === 'lane' ? 18.72 : id === 'orchard' ? 24 : 14.4;
+  const seq = shorts[id];
+  $('cuts').hidden = !seq;
+  $('cuts').replaceChildren();
+  if (seq)
+    for (const [at, lens] of seq.cuts) {
+      const b = document.createElement('button');
+      b.textContent = lens;
+      b.title = 'Jump to ' + at + ' s';
+      b.onclick = () => setTime(at);
+      $('cuts').append(b);
+    }
+  length = seq ? seq.end : id === 'key' ? 12 : id === 'lane' ? 18.72 : id === 'orchard' ? 24 : 14.4;
   seek.max = length;
   time = Math.max(0, Math.min(length, time));
   $('shot').textContent = marks[id][0];
@@ -117,7 +144,7 @@ function choose() {
 for (const [key, [title]] of Object.entries(marks)) {
   const btn = document.createElement('button'),
     num = document.createElement('i');
-  num.textContent = String(choices.size + 1).padStart(2, '0');
+  num.textContent = shorts[key] ? 'S0' + key.slice(-1) : String(choices.size - 4).padStart(2, '0');
   btn.append(num, title);
   btn.onclick = () => {
     if (locked) return;
@@ -125,6 +152,15 @@ for (const [key, [title]] of Object.entries(marks)) {
       time = 0;
       playing = false;
     }
+    if (shorts[key]) {
+      portrait = true;
+      time = 0;
+      playing = false;
+      if (scene) {
+        $('light').value = shorts[key].look;
+        scene.userData.light = shorts[key].look;
+      }
+    } else if (shorts[id]) time = 0;
     id = key;
     choose();
   };
@@ -212,15 +248,22 @@ function draw(uhd = false) {
   cam.fov = pose.fov;
   cam.aspect = w / h;
   // A virtual lens cutout clears the orchard immediately behind the curtain camera.
-  cam.near = id === 'curtain' || (id === 'key' && time < 2) ? (1 - pose.pos[2]) * 0.91 : 0.025;
+  const activeLens = pose.lens ?? id;
+  flock(time, id === 'short4' && activeLens === 'towers');
+  if (shorts[id]) {
+    const part = shotAt(id, time).part;
+    Array.from($('cuts').children).forEach((b, i) => b.setAttribute('aria-current', String(i === part)));
+  }
+  cam.near = activeLens === 'curtain' || (id === 'key' && time < 2) ? (1 - pose.pos[2]) * 0.91 : 0.025;
   cam.updateProjectionMatrix();
   cam.updateMatrixWorld();
-  scene.userData.quietLane = ['key', 'curtain', 'towers', 'orchard'].includes(id);
+  scene.userData.quietLane = Boolean(shorts[id]) || ['key', 'curtain', 'towers', 'orchard'].includes(id);
   // Ease off the near-set haze as the long crane reaches the full spread.
   scene.userData.haze = 0.025 - 0.011 * T.MathUtils.smoothstep(cam.position.y, 3.5, 15.5);
   const actorTime = id === 'key' ? Math.min(time - 2 < 0 ? time + 5.2 : time - 2, 6.98) : time;
-  scene.userData.lastKey = id === 'key' ? time : null;
-  update(2, actorTime, time);
+  scene.userData.lastKey =
+    id === 'key' ? time : activeLens === 'citation' ? 8.13 + shotAt(id, time).u * 1.74 : null;
+  update(2, pose.actor ?? actorTime, time);
   const distance = -new T.Vector3(...pose.focus).applyMatrix4(cam.matrixWorldInverse).z;
   lens(scene, cam, distance, pull ? pose.blur : 0, playing && reduced && !uhd);
   seek.value = time;
@@ -289,6 +332,7 @@ try {
     dirty = true;
   };
   update = makeSet(scene);
+  flock = swifts(scene);
   lens = optics(render);
   draw();
   $('status').hidden = true;
