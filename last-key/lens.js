@@ -69,6 +69,9 @@ void main(){
     *smoothstep(1.,2.,-hit.z)*(1.-smoothstep(.12,.93,hit.y));
   q.x+=.0009*desert*sin(time*8.+hit.z*25.+1.2*sin(hit.x*7.+time*3.));
   float radius=blur*min(1.,abs(1.-focus/d)*2.3);
+  // Let the edge of the desk fall out of focus beyond the book.
+  float outside=smoothstep(5.1,10.,max(abs(hit.x)*.66,abs(hit.z)));
+  radius+=wide*quality*outside*.009/px.y;
   vec3 sharp=texture2D(beauty,q).rgb;
   vec3 color=sharp;
   float wt=1.,occ=0.;
@@ -100,6 +103,7 @@ void main(){
   color+=vec3(1.,.65,.32)*mist*(.067+.052*quality);
   vec2 edge=st-.5;
   float shade=1.-(.63+.28*quality)*dot(edge,edge);
+  color*=1.-.57*outside*wide*quality;
   float l=dot(color,vec3(.2126,.7152,.0722));
   color*=mix(vec3(.89,1.,1.115),vec3(1.065,1.013,.94),smoothstep(.019,.39,l));
   color=mix(vec3(l),color,.925)*shade;

@@ -52,6 +52,8 @@ function fingertips(editor,keyboard) {
     p.copy(rest);
     keyboard.updateWorldMatrix(true,false);
     editor.root.updateWorldMatrix(true,true);
+    // Bind inverses must already reflect the set transform on the very first frame.
+    skin.updateMatrixWorld(true);
     skin.skeleton.update();
     inverse.copy(keyboard.matrixWorld).invert().multiply(skin.matrixWorld);
     for(const key of keys)key.position.y=.020;
@@ -80,6 +82,21 @@ function fingertips(editor,keyboard) {
 export function animation(scene) {
   const [editor,reader]=scene.userData.hookPerformers;
   const type=fingertips(editor,scene.getObjectByName('Keyboard chassis').parent);
+  // Curl the outer three fingers around the paper edge while retaining the
+  // existing index and thumb pinch. Keep the wrist and knuckle seams fixed.
+  const hand=reader.root.getObjectByName('skin').geometry;
+  const {position:pos,skinIndex:bone}=hand.attributes;
+  for(let i=0;i<pos.count;i++){
+    const j=bone.getX(i);
+    if(j!==4&&j!==7)continue;
+    const x=pos.getX(i),side=j===4?1:-1;
+    const length=pos.getZ(i)-(j===4?.352:.297);
+    const free=smooth(length,.074,.148)*smooth(Math.abs(x),.094,.157);
+    pos.setY(i,pos.getY(i)-.024*free);
+    pos.setZ(i,pos.getZ(i)-.014*free);
+    pos.setX(i,x-.008*side*free);
+  }
+  pos.needsUpdate=true;
   const fold=drape(), panels=[];
   const linen=scene.getObjectByName('Closed backlit linen');
   const rear=linen.geometry.attributes.position.clone();

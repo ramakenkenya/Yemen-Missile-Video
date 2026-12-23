@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
 import { optics } from '../studio/optics.js';
-import { filmLens } from './lens.js';
+import { filmLens } from './lens.js?r=2';
 import { canvasPNG } from '../src/capture.js';
 
 const $=id=>document.getElementById(id);
@@ -72,7 +72,7 @@ function fail(error){
 }
 try {
   ui();
-  const {build,shutter}=await import('./scene.js');
+  const {build,shutter}=await import('./scene.js?r=2');
   const renderer=new T.WebGLRenderer({canvas:frame,preserveDrawingBuffer:true,powerPreference:'high-performance'});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;

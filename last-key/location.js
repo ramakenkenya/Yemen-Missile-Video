@@ -30,13 +30,13 @@ function batches(scene) {
 }
 
 // Open front and roof for the crane. Side walls keep the book edge out of the close-ups.
-function walls(add,rand,cinema) {
+function walls(add,rand,cinema,nearWall) {
   const block=new T.BoxGeometry(), mud=material('#bd8764','plaster'),
     chalk=material('#eed8ac','plaster'), wood=material('#704126','wood'),
     iron=material('#41312a','metal',{metalness:.65,roughness:.48});
   for(const side of [-1,1]) {
     const x=-3.88+side*1.633;
-    const wall=(m,y,z,w,h,d,angle=0,offset=0)=>add(block,m,x-side*offset,y,z,w,h,d,0,angle);
+    const wall=(m,y,z,w,h,d,angle=0,offset=0)=>(side<0?nearWall:add)(block,m,x-side*offset,y,z,w,h,d,0,angle);
     wall(mud,.40,2.06,.086,.54,1.57);
     wall(mud,1.67,2.06,.086,.33,1.57);
     for(const z of [1.49,2.63]) wall(mud,1.085,z,.086,.84,.435);
@@ -134,7 +134,14 @@ function footDust(scene,rand) {
 }
 export function locationDetails(scene,cinema) {
   const rand=seeded(9274), {add,flush}=batches(scene);
-  walls(add,rand,cinema);
+  // The portrait desk and crane lenses sit outside the west wall.
+  // Keep this removable flat separate, like the fourth wall of a film set.
+  const west=new T.Group();
+  west.name='West screen';
+  scene.add(west);
+  const side=batches(west);
+  walls(add,rand,cinema,side.add);
+  side.flush();
   relief(scene,add,rand,cinema);
   flush();
   const dust=footDust(scene,rand);
@@ -145,5 +152,8 @@ export function locationDetails(scene,cinema) {
   motes.geometry=g;
   motes.material.vertexShader=motes.material.vertexShader.replace('shine=.44','shine=.28')
     .replace('3.8/max','(1.2+2.2*position.y)/max');
-  return t=>dust(t);
+  return (t,tall)=>{
+    west.visible=!(tall&&((t>=2&&t<2.83)||t>=6));
+    dust(t);
+  };
 }

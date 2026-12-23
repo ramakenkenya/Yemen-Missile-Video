@@ -35,10 +35,12 @@ test('The three versions share the lens path and support frame-accurate scrubbin
     const editor=scene.userData.hookPerformers[0].root.getObjectByName('skin');
     prepare(4.32,false);
     const start=positions(cloth),hands=positions(editor);
+    scene.updateMatrixWorld(true);
     for(const tall of [false,true])for(const t of [0,1.15,2.46,3.92,5.12,5.75,6,7.35,9.38,12]){
       const result=prepare(t,tall), pose=framing('key',t,tall);
       assert.deepEqual(camera.position.toArray(),pose.pos);
       assert.equal(camera.fov,pose.fov);
+      if(i>0)assert.equal(scene.getObjectByName('West screen').visible,!(tall&&((t>=2&&t<2.83)||t>=6)));
       assert.ok(result.distance>0);
       assert.equal(scene.getObjectByName('Workshop lane').visible,i>0&&t>=6);
       assert.ok(positions(cloth).every(Number.isFinite));
@@ -49,6 +51,7 @@ test('The three versions share the lens path and support frame-accurate scrubbin
     assert.deepEqual(positions(cloth),start);
     assert.deepEqual(positions(editor),hands);
     assert.equal(!!scene.environment,i===2);
+    assert.equal(!!scene.getObjectByName('Walnut reading table'),i===2);
     assert.equal(!!scene.getObjectByName('Footfall grit'),i!==0);
   }
 });
