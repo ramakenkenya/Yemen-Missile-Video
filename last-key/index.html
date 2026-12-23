@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101211"><link rel="icon" href="data:,">
+<title>The Last Key · Rama Ken</title>
+<link rel="stylesheet" href="review.css">
+</head>
+<body>
+<header><a href="../"><svg width="33" height="24" viewBox="0 0 34 26" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M2 3l14 5v16L2 20zM32 3L18 8v16l14-4zM7 1l10 3 10-3"/></svg>Rama Ken</a><span>Yemen &nbsp; / &nbsp; Field edition</span><a href="../studio/?shot=key">Camera studio ↗</a></header>
+<main>
+<div class="top"><h1>The Last Key</h1>
+<div class="versions" role="group" aria-label="Rendering version">
+<button data-v="A">A <span>Original</span></button>
+<button data-v="B">B <span>Atmosphere</span></button>
+<button data-v="C">C <span>Cinema</span></button>
+</div></div>
+<div id="monitor">
+<canvas aria-label="The Last Key, animated reconstruction" id="frame"></canvas>
+<button id="start" hidden>▶ &nbsp; Play with sound</button>
+<div role="status" id="status">Preparing the set…</div>
+</div>
+<div class="controls">
+<button id="play" aria-label="Play">▶</button>
+<button id="prev" title="Previous frame" aria-label="Previous frame">−1</button>
+<button id="next" title="Next frame" aria-label="Next frame">+1</button>
+<input type="range" min="0" max="12" step="any" value="0" id="seek" aria-label="Seconds">
+<output for="seek" id="clock">0.00 / 12 s</output>
+<button id="sound" aria-pressed="true">Sound on</button>
+</div>
+<div class="tools">
+<div class="cues" role="group" aria-label="Compare a frame"><button data-t="1.15">Linen</button><button data-t="2.46">Desk</button><button data-t="3.92">Paper</button><button data-t="5.12">Glance</button><button data-t="10.5">Reveal</button></div>
+<div><button id="ratio">16:9</button><button id="copy">Copy link</button><button id="save">Save 4K still</button></div>
+</div>
+<p id="note" aria-live="polite">Switch versions to compare the same frame.</p>
+</main>
+<audio id="score" src="../assets/audio/last-key.wav" preload="auto"></audio>
+<script type="module" src="player.js"></script>
+</body></html>
